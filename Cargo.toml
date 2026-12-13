@@ -1,0 +1,86 @@
+[package]
+name = "konomanoasa-tree-sitter-glob"
+version = "0.1.0"
+description = "Tree-sitter grammars for glob patterns."
+readme = "README.md"
+license = "MIT"
+repository = "https://github.com/konomanoasa/tree-sitter-glob"
+edition = "2024"
+build = "bindings/rust/build.rs"
+links = "tree-sitter-glob"
+include = [
+  "/LICENSE",
+  "/LICENSE-UNICODE",
+  "/README.md",
+  "/bindings/rust/*.rs",
+  "/common/posix/scanner.h",
+  "/common/python/scanner.h",
+  "/common/rust/scanner.h",
+  "/minimatch/queries/*.scm",
+  "/minimatch/src/*.c",
+  "/minimatch/src/*.h",
+  "/minimatch/src/node-types.json",
+  "/minimatch/src/tree_sitter/*.h",
+  "/pep639_glob/queries/*.scm",
+  "/pep639_glob/src/*.c",
+  "/pep639_glob/src/*.h",
+  "/pep639_glob/src/node-types.json",
+  "/pep639_glob/src/tree_sitter/*.h",
+  "/picomatch/queries/*.scm",
+  "/picomatch/src/*.c",
+  "/picomatch/src/*.h",
+  "/picomatch/src/node-types.json",
+  "/picomatch/src/tree_sitter/*.h",
+  "/posix_fnmatch/queries/*.scm",
+  "/posix_fnmatch/src/*.c",
+  "/posix_fnmatch/src/*.h",
+  "/posix_fnmatch/src/node-types.json",
+  "/posix_fnmatch/src/tree_sitter/*.h",
+  "/posix_glob/queries/*.scm",
+  "/posix_glob/src/*.c",
+  "/posix_glob/src/*.h",
+  "/posix_glob/src/node-types.json",
+  "/posix_glob/src/tree_sitter/*.h",
+  "/py_fnmatch/queries/*.scm",
+  "/py_fnmatch/src/*.c",
+  "/py_fnmatch/src/*.h",
+  "/py_fnmatch/src/node-types.json",
+  "/py_fnmatch/src/tree_sitter/*.h",
+  "/py_glob/queries/*.scm",
+  "/py_glob/src/*.c",
+  "/py_glob/src/*.h",
+  "/py_glob/src/node-types.json",
+  "/py_glob/src/tree_sitter/*.h",
+  "/rs_glob/queries/*.scm",
+  "/rs_glob/src/*.c",
+  "/rs_glob/src/*.h",
+  "/rs_glob/src/node-types.json",
+  "/rs_glob/src/tree_sitter/*.h",
+  "/rs_globset/queries/*.scm",
+  "/rs_globset/src/*.c",
+  "/rs_globset/src/*.h",
+  "/rs_globset/src/node-types.json",
+  "/rs_globset/src/tree_sitter/*.h",
+  "/test/bindings.test.rs",
+  "/tsc_glob/queries/*.scm",
+  "/tsc_glob/src/*.c",
+  "/tsc_glob/src/*.h",
+  "/tsc_glob/src/node-types.json",
+  "/tsc_glob/src/tree_sitter/*.h",
+]
+
+[lib]
+path = "bindings/rust/lib.rs"
+
+[[test]]
+name = "bindings"
+path = "test/bindings.test.rs"
+
+[dependencies]
+tree-sitter-language = "=0.1.9"
+
+[dev-dependencies]
+tree-sitter = "=0.27.2"
+
+[build-dependencies]
+cc = "=1.14.0"

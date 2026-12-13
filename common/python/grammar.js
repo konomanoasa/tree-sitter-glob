@@ -1,0 +1,40 @@
+function range($, start) {
+  return seq(
+    field("start", start),
+    field("operator", $.range_operator),
+    field("end", $.set_character),
+  );
+}
+
+export function patternTokens($) {
+  return [
+    $.literal,
+    $.set_open,
+    $._unmatched_open,
+    $.set_negation,
+    $.set_character,
+    $.range_operator,
+  ];
+}
+
+export const patternRules = {
+  _part: ($) => choice($._plain, $.bracket_expression),
+  _plain: ($) => choice($.literal, $.wildcard, $.single_character),
+  wildcard: () => "*",
+  single_character: () => "?",
+  bracket_expression: ($) =>
+    seq(
+      field("opening", $.set_open),
+      optional(field("negation", $.set_negation)),
+      choice(
+        alias("]", $.set_character),
+        alias($._initial_range, $.character_range),
+        $._set_item,
+      ),
+      repeat($._set_item),
+      field("closing", "]"),
+    ),
+  _set_item: ($) => choice($.set_character, $.character_range),
+  character_range: ($) => range($, $.set_character),
+  _initial_range: ($) => range($, alias("]", $.set_character)),
+};

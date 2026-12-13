@@ -1,0 +1,69 @@
+[
+  {
+    "type": "component",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "globstar",
+          "named": true
+        },
+        {
+          "type": "literal",
+          "named": true
+        },
+        {
+          "type": "single_character",
+          "named": true
+        },
+        {
+          "type": "wildcard",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "pattern",
+    "named": true,
+    "root": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "component",
+          "named": true
+        },
+        {
+          "type": "path_separator",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "globstar",
+    "named": true
+  },
+  {
+    "type": "literal",
+    "named": true
+  },
+  {
+    "type": "path_separator",
+    "named": true
+  },
+  {
+    "type": "single_character",
+    "named": true
+  },
+  {
+    "type": "wildcard",
+    "named": true
+  }
+]

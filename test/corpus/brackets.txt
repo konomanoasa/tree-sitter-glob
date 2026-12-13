@@ -1,0 +1,1163 @@
+==================
+Negated set owns a range and a POSIX class
+:language(minimatch)
+:language(posix_glob)
+:language(rs_globset)
+==================
+[!a-z[:alpha:]]
+---
+
+(pattern
+  (component
+    (bracket_expression
+      opening: (set_open)
+      negation: (set_negation)
+      (character_range
+        start: (set_character)
+        operator: (range_operator)
+        end: (set_character))
+      (character_class
+        name: (class_name)))))
+
+==================
+Only a leading exclamation mark or caret negates a minimatch set
+:language(minimatch)
+:cst
+==================
+[!^][^!]
+---
+
+0:0 - 0:8   pattern
+0:0 - 0:8     component
+0:0 - 0:4       bracket_expression
+0:0 - 0:1         opening: set_open `[`
+0:1 - 0:2         negation: set_negation `!`
+0:2 - 0:3         set_character `^`
+0:3 - 0:4         "]"
+0:4 - 0:8       bracket_expression
+0:4 - 0:5         opening: set_open `[`
+0:5 - 0:6         negation: set_negation `^`
+0:6 - 0:7         set_character `!`
+0:7 - 0:8         "]"
+
+==================
+Ascii and word are named classes in a minimatch set
+:language(minimatch)
+==================
+[[:ascii:][:word:]]
+---
+
+(pattern
+  (component
+    (bracket_expression
+      (set_open)
+      (character_class
+        (class_name))
+      (character_class
+        (class_name)))))
+
+==================
+Minimatch leaves the final bracket of equivalence classes and collating symbols literal
+:language(minimatch)
+:cst
+==================
+[[=e=]][[.ch.]]
+---
+
+0:0  - 0:15   pattern
+0:0  - 0:15     component
+0:0  - 0:6        bracket_expression
+0:0  - 0:1          opening: set_open `[`
+0:1  - 0:2          set_character `[`
+0:2  - 0:3          set_character `=`
+0:3  - 0:4          set_character `e`
+0:4  - 0:5          set_character `=`
+0:5  - 0:6          "]"
+0:6  - 0:7        literal `]`
+0:7  - 0:14       bracket_expression
+0:7  - 0:8          opening: set_open `[`
+0:8  - 0:9          set_character `[`
+0:9  - 0:10         set_character `.`
+0:10 - 0:11         set_character `c`
+0:11 - 0:12         set_character `h`
+0:12 - 0:13         set_character `.`
+0:13 - 0:14         "]"
+0:14 - 0:15       literal `]`
+
+==================
+Word is an ordinary sequence of set members in Python glob and globset
+:language(py_glob)
+:language(rs_globset)
+==================
+[[:word:]]
+---
+
+(pattern
+  (component
+    (bracket_expression
+      (set_open)
+      (set_character)
+      (set_character)
+      (set_character)
+      (set_character)
+      (set_character)
+      (set_character)
+      (set_character))
+    (literal)))
+
+==================
+Initial close bracket can start a range
+:language(minimatch)
+:language(picomatch)
+:language(posix_glob)
+:language(py_glob)
+:language(rs_glob)
+:language(rs_globset)
+==================
+[]-a]
+---
+
+(pattern
+  (component
+    (bracket_expression
+      opening: (set_open)
+      (character_range
+        start: (set_character)
+        operator: (range_operator)
+        end: (set_character)))))
+
+==================
+Trailing hyphen stays a member
+:language(minimatch)
+:language(pep639_glob)
+:language(picomatch)
+:language(posix_glob)
+:language(py_glob)
+:language(rs_glob)
+:language(rs_globset)
+==================
+[a-]
+---
+
+(pattern
+  (component
+    (bracket_expression
+      (set_open)
+      (set_character)
+      (set_character))))
+
+==================
+An escaped close bracket can end a range
+:language(minimatch)
+:language(picomatch)
+==================
+[a-\]]
+---
+
+(pattern
+  (component
+    (bracket_expression
+      opening: (set_open)
+      (character_range
+        start: (set_character)
+        operator: (range_operator)
+        end: (escape)))))
+
+==================
+Unclosed bracket permits later wildcards
+:language(minimatch)
+:language(picomatch)
+:language(posix_glob)
+:language(py_glob)
+==================
+[a*
+---
+
+(pattern
+  (component
+    (literal)
+    (literal)
+    (wildcard)))
+
+==================
+Brace alternatives retain set characters
+:language(minimatch)
+==================
+[{*,?}]
+---
+
+(pattern
+  (component
+    (bracket_expression
+      opening: (set_open)
+      (brace_list
+        alternative: (brace_alternative
+          (set_character))
+        (brace_separator)
+        alternative: (brace_alternative
+          (set_character))))))
+
+==================
+An opening bracket can be a set member
+:language(minimatch)
+:language(picomatch)
+:language(posix_glob)
+:language(py_glob)
+:language(rs_glob)
+:language(rs_globset)
+==================
+[[]
+---
+
+(pattern
+  (component
+    (bracket_expression
+      (set_open)
+      (set_character))))
+
+==================
+The first closing bracket is a member even after negation
+:language(minimatch)
+:language(posix_glob)
+:language(py_glob)
+:language(rs_glob)
+:language(rs_globset)
+:cst
+==================
+[]][!]]
+---
+
+0:0 - 0:7   pattern
+0:0 - 0:7     component
+0:0 - 0:3       bracket_expression
+0:0 - 0:1         opening: set_open `[`
+0:1 - 0:2         set_character `]`
+0:2 - 0:3         "]"
+0:3 - 0:7       bracket_expression
+0:3 - 0:4         opening: set_open `[`
+0:4 - 0:5         negation: set_negation `!`
+0:5 - 0:6         set_character `]`
+0:6 - 0:7         "]"
+
+==================
+Hyphens at both ends and carets are members
+:language(posix_glob)
+:language(py_glob)
+:language(rs_glob)
+==================
+[-a-][^]
+---
+
+(pattern
+  (component
+    (bracket_expression
+      (set_open)
+      (set_character)
+      (set_character)
+      (set_character))
+    (bracket_expression
+      (set_open)
+      (set_character))))
+
+==================
+Negated ranges retain their Unicode endpoints and a literal slash
+:language(rs_glob)
+:language(rs_globset)
+==================
+[!a-z/é-ω]
+---
+
+(pattern
+  (component
+    (bracket_expression
+      opening: (set_open)
+      negation: (set_negation)
+      (character_range
+        start: (set_character)
+        operator: (range_operator)
+        end: (set_character))
+      (set_character)
+      (character_range
+        start: (set_character)
+        operator: (range_operator)
+        end: (set_character)))))
+
+==================
+Fnmatch keeps the slash inside one set and the next slash in a literal
+:language(posix_fnmatch)
+:language(py_fnmatch)
+:cst
+==================
+[a/b]/[?]
+---
+
+0:0 - 0:9   pattern
+0:0 - 0:5     bracket_expression
+0:0 - 0:1       opening: set_open `[`
+0:1 - 0:2       set_character `a`
+0:2 - 0:3       set_character `/`
+0:3 - 0:4       set_character `b`
+0:4 - 0:5       "]"
+0:5 - 0:6     literal `/`
+0:6 - 0:9     bracket_expression
+0:6 - 0:7       opening: set_open `[`
+0:7 - 0:8       set_character `?`
+0:8 - 0:9       "]"
+
+==================
+Fnmatch distinguishes negation and both endpoints of a digit range
+:language(posix_fnmatch)
+:language(py_fnmatch)
+:cst
+==================
+[!0-9]
+---
+
+0:0 - 0:6   pattern
+0:0 - 0:6     bracket_expression
+0:0 - 0:1       opening: set_open `[`
+0:1 - 0:2       negation: set_negation `!`
+0:2 - 0:5       character_range
+0:2 - 0:3         start: set_character `0`
+0:3 - 0:4         operator: range_operator `-`
+0:4 - 0:5         end: set_character `9`
+0:5 - 0:6       "]"
+
+==================
+Fnmatch accepts a slash at either end of a range
+:language(posix_fnmatch)
+:language(py_fnmatch)
+==================
+[.-/][/-0]
+---
+
+(pattern
+  (bracket_expression
+    opening: (set_open)
+    (character_range
+      start: (set_character)
+      operator: (range_operator)
+      end: (set_character)))
+  (bracket_expression
+    opening: (set_open)
+    (character_range
+      start: (set_character)
+      operator: (range_operator)
+      end: (set_character))))
+
+==================
+Fnmatch accepts either bracket as the first set character
+:language(posix_fnmatch)
+:language(py_fnmatch)
+==================
+[[][]][!]]
+---
+
+(pattern
+  (bracket_expression
+    (set_open)
+    (set_character))
+  (bracket_expression
+    (set_open)
+    (set_character))
+  (bracket_expression
+    (set_open)
+    (set_negation)
+    (set_character)))
+
+==================
+Fnmatch keeps carets and wildcard symbols as set members
+:language(posix_fnmatch)
+:language(py_fnmatch)
+==================
+[^a][!*?]
+---
+
+(pattern
+  (bracket_expression
+    (set_open)
+    (set_character)
+    (set_character))
+  (bracket_expression
+    (set_open)
+    (set_negation)
+    (set_character)
+    (set_character)))
+
+==================
+Fnmatch retains outside hyphens and does not reuse a descending range endpoint
+:language(py_fnmatch)
+==================
+[-a][a-][z-a-c]
+---
+
+(pattern
+  (bracket_expression
+    opening: (set_open)
+    (set_character)
+    (set_character))
+  (bracket_expression
+    opening: (set_open)
+    (set_character)
+    (set_character))
+  (bracket_expression
+    opening: (set_open)
+    (character_range
+      start: (set_character)
+      operator: (range_operator)
+      end: (set_character))
+    (set_character)
+    (set_character)))
+
+==================
+An initial closing bracket needs another close to form a fnmatch set
+:language(posix_fnmatch)
+:language(py_fnmatch)
+==================
+[]
+---
+
+(pattern
+  (literal)
+  (literal))
+
+==================
+Fnmatch keeps a negation without a complete set in literal text
+:language(posix_fnmatch)
+:language(py_fnmatch)
+:cst
+==================
+[!]
+---
+
+0:0 - 0:3   pattern
+0:0 - 0:1     literal `[`
+0:1 - 0:3     literal `!]`
+
+==================
+Unmatched fnmatch openers leave both kinds of wildcards active
+:language(posix_fnmatch)
+:language(py_fnmatch)
+:cst
+==================
+[a/*[[?
+---
+
+0:0 - 0:7   pattern
+0:0 - 0:1     literal `[`
+0:1 - 0:3     literal `a/`
+0:3 - 0:4     wildcard `*`
+0:4 - 0:5     literal `[`
+0:5 - 0:6     literal `[`
+0:6 - 0:7     single_character `?`
+
+==================
+POSIX fnmatch keeps separate delimiters for each kind of inner expression
+:language(posix_fnmatch)
+:cst
+==================
+[[:digit:][.ch.][=a=]]
+---
+
+0:0  - 0:22   pattern
+0:0  - 0:22     bracket_expression
+0:0  - 0:1        opening: set_open `[`
+0:1  - 0:10       character_class
+0:1  - 0:2          "["
+0:2  - 0:3          ":"
+0:3  - 0:8          name: class_name `digit`
+0:8  - 0:9          ":"
+0:9  - 0:10         "]"
+0:10 - 0:16       collating_symbol
+0:10 - 0:11         "["
+0:11 - 0:12         "."
+0:12 - 0:14         element: collating_element `ch`
+0:14 - 0:15         "."
+0:15 - 0:16         "]"
+0:16 - 0:21       equivalence_class
+0:16 - 0:17         "["
+0:17 - 0:18         "="
+0:18 - 0:19         element: collating_element `a`
+0:19 - 0:20         "="
+0:20 - 0:21         "]"
+0:21 - 0:22       "]"
+
+==================
+A POSIX collating symbol can contain a closing bracket
+:language(posix_fnmatch)
+:cst
+==================
+[[.].]]
+---
+
+0:0 - 0:7   pattern
+0:0 - 0:7     bracket_expression
+0:0 - 0:1       opening: set_open `[`
+0:1 - 0:6       collating_symbol
+0:1 - 0:2         "["
+0:2 - 0:3         "."
+0:3 - 0:4         element: collating_element `]`
+0:4 - 0:5         "."
+0:5 - 0:6         "]"
+0:6 - 0:7       "]"
+
+==================
+POSIX fnmatch reinterprets a lone equivalence hyphen as a range between equal signs
+:language(posix_fnmatch)
+:cst
+==================
+[[=-=]]
+---
+
+0:0 - 0:7   pattern
+0:0 - 0:1     literal `[`
+0:1 - 0:6     bracket_expression
+0:1 - 0:2       opening: set_open `[`
+0:2 - 0:5       character_range
+0:2 - 0:3         start: set_character `=`
+0:3 - 0:4         operator: range_operator `-`
+0:4 - 0:5         end: set_character `=`
+0:5 - 0:6       "]"
+0:6 - 0:7     literal `]`
+
+==================
+POSIX fnmatch reads a locale class followed by a range of collating symbols
+:language(posix_fnmatch)
+==================
+[[:X2:][.a.]-[.z.]]
+---
+
+(pattern
+  (bracket_expression
+    opening: (set_open)
+    (character_class
+      name: (class_name))
+    (character_range
+      start: (collating_symbol
+        element: (collating_element))
+      operator: (range_operator)
+      end: (collating_symbol
+        element: (collating_element)))))
+
+==================
+POSIX fnmatch treats backslash and star as two set characters
+:language(posix_fnmatch)
+==================
+[\*]
+---
+
+(pattern
+  (bracket_expression
+    (set_open)
+    (set_character)
+    (set_character)))
+
+==================
+POSIX fnmatch retains literal hyphens, hyphen endpoints and descending ranges
+:language(posix_fnmatch)
+==================
+[-a][a-][%--][--@][z-a]
+---
+
+(pattern
+  (bracket_expression
+    opening: (set_open)
+    (set_character)
+    (set_character))
+  (bracket_expression
+    opening: (set_open)
+    (set_character)
+    (set_character))
+  (bracket_expression
+    opening: (set_open)
+    (character_range
+      start: (set_character)
+      operator: (range_operator)
+      end: (set_character)))
+  (bracket_expression
+    opening: (set_open)
+    (character_range
+      start: (set_character)
+      operator: (range_operator)
+      end: (set_character)))
+  (bracket_expression
+    opening: (set_open)
+    (character_range
+      start: (set_character)
+      operator: (range_operator)
+      end: (set_character))))
+
+==================
+An incomplete POSIX collating symbol leaves two later sets intact
+:language(posix_fnmatch)
+:cst
+==================
+[[.x][a]
+---
+
+0:0 - 0:8   pattern
+0:0 - 0:1     literal `[`
+0:1 - 0:5     bracket_expression
+0:1 - 0:2       opening: set_open `[`
+0:2 - 0:3       set_character `.`
+0:3 - 0:4       set_character `x`
+0:4 - 0:5       "]"
+0:5 - 0:8     bracket_expression
+0:5 - 0:6       opening: set_open `[`
+0:6 - 0:7       set_character `a`
+0:7 - 0:8       "]"
+
+==================
+POSIX fnmatch reconsiders the inner opener after a missing outer close
+:language(posix_fnmatch)
+==================
+[[:digit:]
+---
+
+(pattern
+  (literal)
+  (bracket_expression
+    (set_open)
+    (set_character)
+    (set_character)
+    (set_character)
+    (set_character)
+    (set_character)
+    (set_character)
+    (set_character)))
+
+==================
+POSIX fnmatch rejects shared endpoints, classes and equivalence classes as range bounds
+:language(posix_fnmatch)
+==================
+[a-b-c][a-[:X:]][[=a=]-b]
+---
+
+(pattern
+  (literal)
+  (literal)
+  (literal)
+  (literal)
+  (bracket_expression
+    (set_open)
+    (set_character)
+    (set_character)
+    (set_character))
+  (literal)
+  (literal)
+  (bracket_expression
+    (set_open)
+    (set_character)
+    (set_character)
+    (set_character))
+  (literal))
+
+==================
+A digit cannot start a POSIX character class name
+:language(posix_fnmatch)
+==================
+[[:1:]]*
+---
+
+(pattern
+  (literal)
+  (bracket_expression
+    (set_open)
+    (set_character)
+    (set_character)
+    (set_character))
+  (literal)
+  (wildcard))
+
+==================
+POSIX glob identifies a slash before pairing brackets
+:language(posix_glob)
+:cst
+==================
+[a/b]
+---
+
+0:0 - 0:5   pattern
+0:0 - 0:2     component
+0:0 - 0:1       literal `[`
+0:1 - 0:2       literal `a`
+0:2 - 0:3     path_separator `/`
+0:3 - 0:5     component
+0:3 - 0:5       literal `b]`
+
+==================
+POSIX glob keeps a negated range and a character class in separate components
+:language(posix_glob)
+:cst
+==================
+[!0-9]/[[:digit:]]
+---
+
+0:0  - 0:18   pattern
+0:0  - 0:6      component
+0:0  - 0:6        bracket_expression
+0:0  - 0:1          opening: set_open `[`
+0:1  - 0:2          negation: set_negation `!`
+0:2  - 0:5          character_range
+0:2  - 0:3            start: set_character `0`
+0:3  - 0:4            operator: range_operator `-`
+0:4  - 0:5            end: set_character `9`
+0:5  - 0:6          "]"
+0:6  - 0:7      path_separator `/`
+0:7  - 0:18     component
+0:7  - 0:18       bracket_expression
+0:7  - 0:8          opening: set_open `[`
+0:8  - 0:17         character_class
+0:8  - 0:9            "["
+0:9  - 0:10           ":"
+0:10 - 0:15           name: class_name `digit`
+0:15 - 0:16           ":"
+0:16 - 0:17           "]"
+0:17 - 0:18         "]"
+
+==================
+POSIX glob never uses a separator as a range endpoint or part of an inner expression
+:language(posix_glob)
+==================
+[a-/]/[[:di/git:]]/[[.a/b.]]/[[=a/b=]]
+---
+
+(pattern
+  (component
+    (literal)
+    (literal))
+  (path_separator)
+  (component
+    (literal))
+  (path_separator)
+  (component
+    (literal)
+    (literal)
+    (literal))
+  (path_separator)
+  (component
+    (literal))
+  (path_separator)
+  (component
+    (literal)
+    (literal)
+    (literal))
+  (path_separator)
+  (component
+    (literal))
+  (path_separator)
+  (component
+    (literal)
+    (literal)
+    (literal))
+  (path_separator)
+  (component
+    (literal)))
+
+==================
+POSIX glob retains wildcards and escapes around unmatched openers
+:language(posix_glob)
+==================
+a*[/b*/[a?/[\*/[a]
+---
+
+(pattern
+  (component
+    (literal)
+    (wildcard)
+    (literal))
+  (path_separator)
+  (component
+    (literal)
+    (wildcard))
+  (path_separator)
+  (component
+    (literal)
+    (literal)
+    (single_character))
+  (path_separator)
+  (component
+    (literal)
+    (escape))
+  (path_separator)
+  (component
+    (bracket_expression
+      (set_open)
+      (set_character))))
+
+==================
+An unfinished POSIX glob class leaves its inner set and the next class intact
+:language(posix_glob)
+==================
+[[:digit:]/[[:alpha:]]
+---
+
+(pattern
+  (component
+    (literal)
+    (bracket_expression
+      (set_open)
+      (set_character)
+      (set_character)
+      (set_character)
+      (set_character)
+      (set_character)
+      (set_character)
+      (set_character)))
+  (path_separator)
+  (component
+    (bracket_expression
+      (set_open)
+      (character_class
+        (class_name)))))
+
+==================
+An unfinished POSIX glob symbol does not consume later sets or disable the next symbol
+:language(posix_glob)
+==================
+[[.x][a]/[[.ch.]]
+---
+
+(pattern
+  (component
+    (literal)
+    (bracket_expression
+      (set_open)
+      (set_character)
+      (set_character))
+    (bracket_expression
+      (set_open)
+      (set_character)))
+  (path_separator)
+  (component
+    (bracket_expression
+      (set_open)
+      (collating_symbol
+        (collating_element)))))
+
+==================
+POSIX glob rejects a lone equivalence hyphen but accepts it in a symbol or a longer element
+:language(posix_glob)
+==================
+[[=-=]]/[[.-.][=-a=]]
+---
+
+(pattern
+  (component
+    (literal)
+    (bracket_expression
+      opening: (set_open)
+      (character_range
+        start: (set_character)
+        operator: (range_operator)
+        end: (set_character)))
+    (literal))
+  (path_separator)
+  (component
+    (bracket_expression
+      opening: (set_open)
+      (collating_symbol
+        element: (collating_element))
+      (equivalence_class
+        element: (collating_element)))))
+
+==================
+POSIX glob distinguishes set backslashes and stars from escapes
+:language(posix_glob)
+==================
+[\*]/\*
+---
+
+(pattern
+  (component
+    (bracket_expression
+      (set_open)
+      (set_character)
+      (set_character)))
+  (path_separator)
+  (component
+    (escape)))
+
+==================
+A pathname keeps empty and negation-only sets as literal text up to the separator
+:language(posix_glob)
+:language(py_glob)
+:cst
+==================
+[]/[!]
+---
+
+0:0 - 0:6   pattern
+0:0 - 0:2     component
+0:0 - 0:1       literal `[`
+0:1 - 0:2       literal `]`
+0:2 - 0:3     path_separator `/`
+0:3 - 0:6     component
+0:3 - 0:4       literal `[`
+0:4 - 0:6       literal `!]`
+
+==================
+A separator ends the search for a closing bracket and permits a later set
+:language(posix_glob)
+:language(py_glob)
+==================
+[a/b]/[?]
+---
+
+(pattern
+  (component
+    (literal)
+    (literal))
+  (path_separator)
+  (component
+    (literal))
+  (path_separator)
+  (component
+    (bracket_expression
+      (set_open)
+      (set_character))))
+
+==================
+An unmatched opener keeps later brackets literal and both wildcards active
+:language(posix_glob)
+:language(py_glob)
+==================
+x[?[*/
+---
+
+(pattern
+  (component
+    (literal)
+    (literal)
+    (single_character)
+    (literal)
+    (wildcard))
+  (path_separator))
+
+==================
+The end of a Python range cannot start a second range
+:language(py_glob)
+:cst
+==================
+[a-b-c]
+---
+
+0:0 - 0:7   pattern
+0:0 - 0:7     component
+0:0 - 0:7       bracket_expression
+0:0 - 0:1         opening: set_open `[`
+0:1 - 0:4         character_range
+0:1 - 0:2           start: set_character `a`
+0:2 - 0:3           operator: range_operator `-`
+0:3 - 0:4           end: set_character `b`
+0:4 - 0:5         set_character `-`
+0:5 - 0:6         set_character `c`
+0:6 - 0:7         "]"
+
+==================
+A negated Python set owns the digit range and both endpoints
+:language(py_glob)
+==================
+[!0-9]
+---
+
+(pattern
+  (component
+    (bracket_expression
+      opening: (set_open)
+      negation: (set_negation)
+      (character_range
+        start: (set_character)
+        operator: (range_operator)
+        end: (set_character)))))
+
+==================
+An unclosed set is incomplete
+:language(pep639_glob)
+:language(rs_glob)
+:language(rs_globset)
+:error
+==================
+[ab
+---
+
+==================
+An initial closing bracket still requires a set terminator
+:language(rs_glob)
+:language(rs_globset)
+:error
+==================
+[]
+---
+
+==================
+An exclamation mark is forbidden inside a packaging glob set
+:language(pep639_glob)
+:error
+==================
+[!a]
+---
+
+==================
+An exclamation mark negates a set
+:language(minimatch)
+:language(posix_glob)
+:language(py_glob)
+:language(rs_glob)
+:language(rs_globset)
+==================
+[!a]
+---
+
+(pattern
+  (component
+    (bracket_expression
+      (set_open)
+      (set_negation)
+      (set_character))))
+
+==================
+A packaging glob set requires at least one member
+:language(pep639_glob)
+:error
+==================
+[]
+---
+
+==================
+A range operator and a trailing literal hyphen are separate leaves
+:language(minimatch)
+:language(pep639_glob)
+:language(picomatch)
+:language(posix_glob)
+:language(py_glob)
+:language(rs_glob)
+:language(rs_globset)
+:cst
+==================
+[a-z-]
+---
+
+0:0 - 0:6   pattern
+0:0 - 0:6     component
+0:0 - 0:6       bracket_expression
+0:0 - 0:1         opening: set_open `[`
+0:1 - 0:4         character_range
+0:1 - 0:2           start: set_character `a`
+0:2 - 0:3           operator: range_operator `-`
+0:3 - 0:4           end: set_character `z`
+0:4 - 0:5         set_character `-`
+0:5 - 0:6         "]"
+
+==================
+Descending Unicode endpoints keep their source order
+:language(minimatch)
+:language(pep639_glob)
+:language(picomatch)
+:language(posix_glob)
+:language(py_glob)
+:language(rs_glob)
+==================
+[ω-α]
+---
+
+(pattern
+  (component
+    (bracket_expression
+      opening: (set_open)
+      (character_range
+        start: (set_character)
+        operator: (range_operator)
+        end: (set_character)))))
+
+==================
+Wildcards and a slash are forbidden inside a packaging glob set
+:language(pep639_glob)
+:error
+==================
+[a?*/b]
+---
+
+==================
+A range cannot make a forbidden endpoint valid
+:language(pep639_glob)
+:error
+==================
+[a-!]
+---
+
+==================
+Only the initial caret negates a set
+:language(picomatch)
+==================
+[^a-z][!a]
+---
+
+(pattern
+  (component
+    (bracket_expression
+      opening: (set_open)
+      negation: (set_negation)
+      (character_range
+        start: (set_character)
+        operator: (range_operator)
+        end: (set_character)))
+    (bracket_expression
+      opening: (set_open)
+      (set_character)
+      (set_character))))
+
+==================
+POSIX class spelling ends the set at its first closing bracket
+:language(picomatch)
+==================
+[[:digit:]]
+---
+
+(pattern
+  (component
+    (bracket_expression
+      (set_open)
+      (set_character)
+      (set_character)
+      (set_character)
+      (set_character)
+      (set_character)
+      (set_character)
+      (set_character)
+      (set_character))
+    (literal)))
+
+==================
+A POSIX class and a range occupy distinct parts of the same set
+:language(rs_globset)
+==================
+[[:digit:]a-f]
+---
+
+(pattern
+  (component
+    (bracket_expression
+      opening: (set_open)
+      (character_class
+        name: (class_name))
+      (character_range
+        start: (set_character)
+        operator: (range_operator)
+        end: (set_character)))))
+
+==================
+A reversed globset range is invalid
+:language(rs_globset)
+:error
+==================
+[z-a]*
+---
+
+==================
+A leading closing bracket cannot terminate the set to hide a reversed range
+:language(rs_globset)
+:error
+==================
+[!]-A]
+---

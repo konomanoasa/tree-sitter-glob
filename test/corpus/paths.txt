@@ -1,0 +1,358 @@
+==================
+Globstar occupies an entire component
+:language(minimatch)
+:language(pep639_glob)
+:language(picomatch)
+:language(py_glob)
+:language(rs_glob)
+:language(rs_globset)
+:language(tsc_glob)
+==================
+dist/**/*.js
+---
+
+(pattern
+  (component
+    (literal))
+  (path_separator)
+  (component
+    (globstar))
+  (path_separator)
+  (component
+    (wildcard)
+    (literal)))
+
+==================
+Adjacent letters keep two stars in an ordinary component
+:language(minimatch)
+:language(pep639_glob)
+:language(picomatch)
+:language(posix_glob)
+:language(py_glob)
+:language(rs_globset)
+:language(tsc_glob)
+==================
+crates/**x/ok
+---
+
+(pattern
+  (component
+    (literal))
+  (path_separator)
+  (component
+    (wildcard)
+    (wildcard)
+    (literal))
+  (path_separator)
+  (component
+    (literal)))
+
+==================
+A workspace member may end in a wildcard component
+:language(minimatch)
+:language(pep639_glob)
+:language(picomatch)
+:language(posix_glob)
+:language(py_glob)
+:language(rs_glob)
+:language(rs_globset)
+:language(tsc_glob)
+==================
+crates/*
+---
+
+(pattern
+  (component
+    (literal))
+  (path_separator)
+  (component
+    (wildcard)))
+
+==================
+Recursive component and single-character wildcard retain their spelling
+:language(minimatch)
+:language(pep639_glob)
+:language(picomatch)
+:language(py_glob)
+:language(rs_glob)
+:language(rs_globset)
+:language(tsc_glob)
+==================
+crates/**/lib?.rs
+---
+
+(pattern
+  (component
+    (literal))
+  (path_separator)
+  (component
+    (globstar))
+  (path_separator)
+  (component
+    (literal)
+    (single_character)
+    (literal)))
+
+==================
+POSIX glob keeps every separator in an absolute path without creating empty components
+:language(posix_glob)
+:cst
+==================
+/a//
+---
+
+0:0 - 0:4   pattern
+0:0 - 0:1     path_separator `/`
+0:1 - 0:2     component
+0:1 - 0:2       literal `a`
+0:2 - 0:3     path_separator `/`
+0:3 - 0:4     path_separator `/`
+
+==================
+POSIX glob treats leading dots and parent components as literal text
+:language(posix_glob)
+==================
+./../.x
+---
+
+(pattern
+  (component
+    (literal))
+  (path_separator)
+  (component
+    (literal))
+  (path_separator)
+  (component
+    (literal)))
+
+==================
+POSIX glob preserves both stars in a whole component as independent wildcards
+:language(posix_glob)
+:cst
+==================
+**/*.c
+---
+
+0:0 - 0:6   pattern
+0:0 - 0:2     component
+0:0 - 0:1       wildcard `*`
+0:1 - 0:2       wildcard `*`
+0:2 - 0:3     path_separator `/`
+0:3 - 0:6     component
+0:3 - 0:4       wildcard `*`
+0:4 - 0:6       literal `.c`
+
+==================
+A Python parent path keeps both separators outside the recursive stars
+:language(py_glob)
+:cst
+==================
+../src/**/*.py
+---
+
+0:0  - 0:14   pattern
+0:0  - 0:2      component
+0:0  - 0:2        literal `..`
+0:2  - 0:3      path_separator `/`
+0:3  - 0:6      component
+0:3  - 0:6        literal `src`
+0:6  - 0:7      path_separator `/`
+0:7  - 0:9      component
+0:7  - 0:9        globstar `**`
+0:9  - 0:10     path_separator `/`
+0:10 - 0:14     component
+0:10 - 0:11       wildcard `*`
+0:11 - 0:14       literal `.py`
+
+==================
+Embedded stars and repeated trailing separators keep their own leaves
+:language(posix_glob)
+:language(py_glob)
+==================
+/a**b//
+---
+
+(pattern
+  (path_separator)
+  (component
+    (literal)
+    (wildcard)
+    (wildcard)
+    (literal))
+  (path_separator)
+  (path_separator))
+
+==================
+A recursive star cannot begin a longer Rust glob component
+:language(rs_glob)
+:error
+==================
+crates/**x/ok
+---
+
+==================
+A recursive star cannot end a longer Rust glob component
+:language(rs_glob)
+:error
+==================
+x**/ok
+---
+
+==================
+A packaging glob path must be relative
+:language(pep639_glob)
+:error
+==================
+/LICENSE
+---
+
+==================
+A parent component between separators is forbidden
+:language(pep639_glob)
+:error
+==================
+licenses/../COPYING
+---
+
+==================
+A backslash cannot introduce a relative license path from the parent
+:language(pep639_glob)
+:error
+==================
+..\LICENSE.MIT
+---
+
+==================
+Three stars stay separate next to a recursive component
+:language(minimatch)
+:language(pep639_glob)
+:language(picomatch)
+:language(py_glob)
+:language(rs_globset)
+==================
+***/**
+---
+
+(pattern
+  (component
+    (wildcard)
+    (wildcard)
+    (wildcard))
+  (path_separator)
+  (component
+    (globstar)))
+
+==================
+TSConfig keeps embedded, excessive and trailing stars as individual wildcards
+:language(tsc_glob)
+==================
+a**/***/src/**
+---
+
+(pattern
+  (component
+    (literal)
+    (wildcard)
+    (wildcard))
+  (path_separator)
+  (component
+    (wildcard)
+    (wildcard)
+    (wildcard))
+  (path_separator)
+  (component
+    (literal))
+  (path_separator)
+  (component
+    (wildcard)
+    (wildcard)))
+
+==================
+TSConfig recognizes a recursive directory before a backslash and preserves empty path portions
+:language(tsc_glob)
+==================
+**\!{pages}//[id].ts/
+---
+
+(pattern
+  (component
+    (globstar))
+  (path_separator)
+  (component
+    (literal))
+  (path_separator)
+  (path_separator)
+  (component
+    (literal))
+  (path_separator))
+
+==================
+Three consecutive stars are invalid in a Rust glob component
+:language(rs_glob)
+:error
+==================
+a/***/b
+---
+
+==================
+Dots can touch wildcards without denoting a parent component
+:language(pep639_glob)
+:language(picomatch)
+:language(posix_glob)
+:language(py_glob)
+==================
+..*/?../...
+---
+
+(pattern
+  (component
+    (literal)
+    (wildcard))
+  (path_separator)
+  (component
+    (single_character)
+    (literal))
+  (path_separator)
+  (component
+    (literal)))
+
+==================
+Recursive stars exclude both adjacent separators
+:language(picomatch)
+:cst
+==================
+src/**/file?.*
+---
+
+0:0  - 0:14   pattern
+0:0  - 0:3      component
+0:0  - 0:3        literal `src`
+0:3  - 0:4      path_separator `/`
+0:4  - 0:6      component
+0:4  - 0:6        globstar `**`
+0:6  - 0:7      path_separator `/`
+0:7  - 0:14     component
+0:7  - 0:11       literal `file`
+0:11 - 0:12       single_character `?`
+0:12 - 0:13       literal `.`
+0:13 - 0:14       wildcard `*`
+
+==================
+Interior stars are individual wildcards between recursive components
+:language(rs_globset)
+==================
+**/a**b/**
+---
+
+(pattern
+  (component
+    (globstar))
+  (path_separator)
+  (component
+    (literal)
+    (wildcard)
+    (wildcard)
+    (literal))
+  (path_separator)
+  (component
+    (globstar)))

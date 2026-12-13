@@ -1,0 +1,78 @@
+CompileFlags:
+  Add:
+    - -Wall
+    - -Wextra
+    - -Werror
+    - -pedantic
+
+---
+If:
+  PathMatch:
+    - .*\.(c|h)
+CompileFlags:
+  Add:
+    - -std=c17
+    - -xc
+
+---
+If:
+  PathMatch:
+    - .*\.h
+CompileFlags:
+  Add:
+    - -xc-header
+
+---
+If:
+  PathMatch:
+    - '[^/]+/src/scanner\.c'
+CompileFlags:
+  Add:
+    - -I.
+
+---
+If:
+  PathMatch:
+    - common/posix/scanner\.h
+CompileFlags:
+  Add:
+    - -I../../posix_fnmatch/src
+    - -include
+    - tokens.h
+
+---
+If:
+  PathMatch:
+    - common/python/scanner\.h
+CompileFlags:
+  Add:
+    - -I../../py_fnmatch/src
+    - -include
+    - tokens.h
+
+---
+If:
+  PathMatch:
+    - common/rust/scanner\.h
+CompileFlags:
+  Add:
+    - -I../../rs_glob/src
+
+---
+If:
+  PathMatch:
+    - test/scanner\.test\.c
+CompileFlags:
+  Add:
+    - -DTEST_MINIMATCH
+    - -I../minimatch/src
+    - -ferror-limit=0
+
+---
+If:
+  PathMatch:
+    - bindings/node/.*\.cc
+CompileFlags:
+  CompilationDatabase: build/Release
+  Add:
+    - -std=c++17

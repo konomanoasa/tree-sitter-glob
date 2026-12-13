@@ -1,0 +1,326 @@
+==================
+Empty pattern has no synthetic component
+:language(minimatch)
+:language(picomatch)
+:language(posix_fnmatch)
+:language(posix_glob)
+:language(py_fnmatch)
+:language(py_glob)
+:language(rs_glob)
+:language(rs_globset)
+:language(tsc_glob)
+==================
+
+---
+
+(pattern)
+
+==================
+Fnmatch keeps a leading dot and slash in the literal before a question mark
+:language(posix_fnmatch)
+:language(py_fnmatch)
+:cst
+==================
+.src/lib?.py
+---
+
+0:0  - 0:12   pattern
+0:0  - 0:8      literal `.src/lib`
+0:8  - 0:9      single_character `?`
+0:9  - 0:12     literal `.py`
+
+==================
+Fnmatch reads every star separately on both sides of a slash
+:language(posix_fnmatch)
+:language(py_fnmatch)
+:cst
+==================
+**/*.py
+---
+
+0:0 - 0:7   pattern
+0:0 - 0:1     wildcard `*`
+0:1 - 0:2     wildcard `*`
+0:2 - 0:3     literal `/`
+0:3 - 0:4     wildcard `*`
+0:4 - 0:7     literal `.py`
+
+==================
+POSIX fnmatch protects one character at a time and retains a lone trailing backslash
+:language(posix_fnmatch)
+:cst
+==================
+a/\*?**\\\界x\
+---
+
+0:0  - 0:15   pattern
+0:0  - 0:2      literal `a/`
+0:2  - 0:4      escape `\\*`
+0:4  - 0:5      single_character `?`
+0:5  - 0:6      wildcard `*`
+0:6  - 0:7      wildcard `*`
+0:7  - 0:9      escape `\\\\`
+0:9  - 0:13     escape `\\界`
+0:13 - 0:14     literal `x`
+0:14 - 0:15     literal `\\`
+
+==================
+POSIX fnmatch keeps shell punctuation, consecutive slashes and line breaks together
+:language(posix_fnmatch)
+==================
+!x#{a,b}@(a) .a//b
+ next
+---
+
+(pattern
+  (literal))
+
+==================
+POSIX glob protects one character within a component and keeps a final backslash
+:language(posix_glob)
+:cst
+==================
+a\\/\界x\
+---
+
+0:0  - 0:10   pattern
+0:0  - 0:3      component
+0:0  - 0:1        literal `a`
+0:1  - 0:3        escape `\\\\`
+0:3  - 0:4      path_separator `/`
+0:4  - 0:10     component
+0:4  - 0:8        escape `\\界`
+0:8  - 0:9        literal `x`
+0:9  - 0:10       literal `\\`
+
+==================
+POSIX glob keeps leading markers and shell punctuation in literal text
+:language(posix_glob)
+==================
+!x#{a,b}@(a)
+---
+
+(pattern
+  (component
+    (literal)))
+
+==================
+Fnmatch keeps consecutive slashes, whitespace and a backslash before a wildcard
+:language(py_fnmatch)
+==================
+!#{a,b}@(a) a//b
+ \*
+---
+
+(pattern
+  (literal)
+  (wildcard))
+
+==================
+A TSConfig directory shorthand keeps only its written name
+:language(tsc_glob)
+:cst
+==================
+src
+---
+
+0:0 - 0:3   pattern
+0:0 - 0:3     component
+0:0 - 0:3       literal `src`
+
+==================
+Leading negations precede a literal hash
+:language(minimatch)
+==================
+!!#src
+---
+
+(pattern
+  (negation)
+  (component
+    (literal)))
+
+==================
+A leading hash owns the rest of the pattern
+:language(minimatch)
+==================
+#ignore
+*/*.js
+---
+
+(pattern
+  (comment
+    (comment_marker)
+    (comment_text)))
+
+==================
+Escaped leading marker and glob symbols keep their spelling
+:language(minimatch)
+:language(picomatch)
+:language(posix_glob)
+:language(rs_globset)
+==================
+\!\*\?
+---
+
+(pattern
+  (component
+    (escape)
+    (escape)
+    (escape)))
+
+==================
+Empty portions and a trailing backslash survive
+:language(minimatch)
+:language(picomatch)
+:language(posix_glob)
+:language(py_glob)
+:language(rs_glob)
+==================
+/a//\
+---
+
+(pattern
+  (path_separator)
+  (component
+    (literal))
+  (path_separator)
+  (path_separator)
+  (component
+    (literal)))
+
+==================
+Escaping cannot join two path portions
+:language(minimatch)
+:language(posix_glob)
+==================
+a\/b
+---
+
+(pattern
+  (component
+    (literal)
+    (literal))
+  (path_separator)
+  (component
+    (literal)))
+
+==================
+Line breaks and spaces are ordinary text
+:language(minimatch)
+:language(picomatch)
+:language(posix_glob)
+:language(py_glob)
+:language(rs_glob)
+:language(rs_globset)
+:language(tsc_glob)
+==================
+ a
+ b
+---
+
+(pattern
+  (component
+    (literal)))
+
+==================
+Leading markers, braces, parentheses and backslash are ordinary text
+:language(py_glob)
+:language(rs_glob)
+==================
+!#{a,b}@(x)\*
+---
+
+(pattern
+  (component
+    (literal)
+    (wildcard)))
+
+==================
+An empty license file pattern is incomplete
+:language(pep639_glob)
+:error
+==================
+
+---
+
+==================
+Letters, numbers, spaces and embedded dots stay in one literal
+:language(pep639_glob)
+:language(picomatch)
+:language(posix_glob)
+:language(py_glob)
+:language(tsc_glob)
+==================
+A..B ９-é_Ⅰ.txt
+---
+
+(pattern
+  (component
+    (literal)))
+
+==================
+Unicode 17 and 18 letters and numbers in packaging glob literals and sets
+:language(pep639_glob)
+==================
+꟎𑷠꟝𒑯[꟝𑷠-𑷩]
+---
+
+(pattern
+  (component
+    (literal)
+    (bracket_expression
+      opening: (set_open)
+      (set_character)
+      (character_range
+        start: (set_character)
+        operator: (range_operator)
+        end: (set_character)))))
+
+==================
+An opening brace is forbidden in a packaging glob
+:language(pep639_glob)
+:error
+==================
+LICEN{CSE*
+---
+
+==================
+A combining mark and tab are forbidden between letters
+:language(pep639_glob)
+:error
+==================
+é́	界
+---
+
+==================
+An initial hash and an ordinary plus stay in literal text
+:language(picomatch)
+==================
+#name/a+b/(a|b)*
+---
+
+(pattern
+  (component
+    (literal))
+  (path_separator)
+  (component
+    (literal))
+  (path_separator)
+  (component
+    (group
+      alternative: (group_alternative
+        (component
+          (literal)))
+      alternative: (group_alternative
+        (component
+          (literal))))
+    (wildcard)))
+
+==================
+An incomplete quote requires recovery
+:language(picomatch)
+:error
+==================
+src/"*
+---

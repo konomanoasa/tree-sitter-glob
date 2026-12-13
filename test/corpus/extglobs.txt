@@ -1,0 +1,317 @@
+==================
+Extglob alternatives can contain extglobs
+:language(minimatch)
+==================
+*(x|+(b|c))
+---
+
+(pattern
+  (component
+    (extglob
+      opening: (extglob_open)
+      alternative: (extglob_alternative
+        (literal))
+      alternative: (extglob_alternative
+        (extglob
+          opening: (extglob_open)
+          alternative: (extglob_alternative
+            (literal))
+          alternative: (extglob_alternative
+            (literal)))))))
+
+==================
+Empty alternatives retain their delimiters
+:language(minimatch)
+==================
+@(|a|)
+---
+
+(pattern
+  (component
+    (extglob
+      opening: (extglob_open)
+      alternative: (extglob_alternative
+        (literal)))))
+
+==================
+Unclosed introducer leaves the suffix active
+:language(minimatch)
+:language(picomatch)
+==================
+a?(b*
+---
+
+(pattern
+  (component
+    (literal)
+    (literal)
+    (literal)
+    (wildcard)))
+
+==================
+A path separator terminates the search for an extglob close
+:language(minimatch)
+==================
+@(a|b/c)/*
+---
+
+(pattern
+  (component
+    (literal)
+    (literal)
+    (literal)
+    (literal))
+  (path_separator)
+  (component
+    (literal)
+    (literal))
+  (path_separator)
+  (component
+    (wildcard)))
+
+==================
+An ordinary star can precede a star extglob
+:language(minimatch)
+==================
+a**(x)
+---
+
+(pattern
+  (component
+    (literal)
+    (wildcard)
+    (extglob
+      opening: (extglob_open)
+      alternative: (extglob_alternative
+        (literal)))))
+
+==================
+A set shields extglob separators and closers
+:language(minimatch)
+==================
+@([|)]|x)
+---
+
+(pattern
+  (component
+    (extglob
+      opening: (extglob_open)
+      alternative: (extglob_alternative
+        (bracket_expression
+          opening: (set_open)
+          (set_character)
+          (set_character)))
+      alternative: (extglob_alternative
+        (literal)))))
+
+==================
+Later path components permit negative extglobs
+:language(minimatch)
+==================
+a/!(x|y)
+---
+
+(pattern
+  (component
+    (literal))
+  (path_separator)
+  (component
+    (extglob
+      opening: (extglob_open)
+      alternative: (extglob_alternative
+        (literal))
+      alternative: (extglob_alternative
+        (literal)))))
+
+==================
+Set members, nested groups and other path components cannot close the outer extglob
+:language(minimatch)
+==================
+@({[)],@(x),a/)}
+---
+
+(pattern
+  (component
+    (literal)
+    (brace_list
+      alternative: (brace_alternative
+        (component
+          (bracket_expression
+            opening: (set_open)
+            (set_character))))
+      (brace_separator)
+      alternative: (brace_alternative
+        (component
+          (extglob
+            opening: (extglob_open)
+            alternative: (extglob_alternative
+              (literal)))))
+      (brace_separator)
+      alternative: (brace_alternative
+        (component
+          (literal))
+        (path_separator)
+        (component
+          (literal))))))
+
+==================
+A nested alternative can close the prefix after a sibling path ends
+:language(minimatch)
+==================
+@({a/),{b,c)}}
+---
+
+(pattern
+  (component
+    (extglob_prefix)
+    (brace_list
+      alternative: (brace_alternative
+        (component
+          (literal))
+        (path_separator)
+        (component
+          (literal)))
+      (brace_separator)
+      alternative: (brace_alternative
+        (component
+          (brace_list
+            alternative: (brace_alternative
+              (component
+                (literal)))
+            (brace_separator)
+            alternative: (brace_alternative
+              (component
+                (literal)
+                (literal)))))))))
+
+==================
+Negation stops before a negative extglob
+:language(picomatch)
+==================
+!!(x)
+---
+
+(pattern
+  negation: (negation)
+  (component
+    (extglob
+      opening: (extglob_open)
+      alternative: (extglob_alternative
+        (component
+          (literal))))))
+
+==================
+Quoted delimiters and escapes protect a branch of an extglob
+:language(picomatch)
+==================
+@("*)|\"/"|\|x)
+---
+
+(pattern
+  (component
+    (extglob
+      opening: (extglob_open)
+      alternative: (extglob_alternative
+        (component
+          (quoted
+            (literal)
+            (escape)
+            (literal))))
+      alternative: (extglob_alternative
+        (component
+          (escape)
+          (literal))))))
+
+==================
+Recursive components and nested alternatives end at their own delimiters
+:language(picomatch)
+==================
+*(**|?(x/y)|{**,a})
+---
+
+(pattern
+  (component
+    (extglob
+      opening: (extglob_open)
+      alternative: (extglob_alternative
+        (component
+          (globstar)))
+      alternative: (extglob_alternative
+        (component
+          (extglob
+            opening: (extglob_open)
+            alternative: (extglob_alternative
+              (component
+                (literal))
+              (path_separator)
+              (component
+                (literal))))))
+      alternative: (extglob_alternative
+        (component
+          (brace_list
+            alternative: (brace_alternative
+              (component
+                (globstar)))
+            (brace_separator)
+            alternative: (brace_alternative
+              (component
+                (literal)))))))))
+
+==================
+Quantified alternatives keep their source structure before matching
+:language(picomatch)
+==================
++(a|aa)
+---
+
+(pattern
+  (component
+    (extglob
+      opening: (extglob_open)
+      alternative: (extglob_alternative
+        (component
+          (literal)))
+      alternative: (extglob_alternative
+        (component
+          (literal))))))
+
+==================
+An unmatched opening bracket leaves the enclosing alternatives active
+:language(picomatch)
+==================
+@([x|b)
+---
+
+(pattern
+  (component
+    (extglob
+      opening: (extglob_open)
+      alternative: (extglob_alternative
+        (component
+          (literal)
+          (literal)))
+      alternative: (extglob_alternative
+        (component
+          (literal))))))
+
+==================
+An unmatched opening brace leaves the enclosing alternatives active
+:language(picomatch)
+==================
+@({x|(b))
+---
+
+(pattern
+  (component
+    (extglob
+      opening: (extglob_open)
+      alternative: (extglob_alternative
+        (component
+          (literal)
+          (literal)))
+      alternative: (extglob_alternative
+        (component
+          (group
+            alternative: (group_alternative
+              (component
+                (literal)))))))))
