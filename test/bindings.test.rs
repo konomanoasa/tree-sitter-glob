@@ -85,15 +85,6 @@ fn each_language_exports_its_parser_node_types_and_highlights() {
       "punctuation.delimiter",
       [("brace_separator", ",")].as_slice(),
     ),
-    (
-      "tsc_glob",
-      grammar::LANGUAGE_TSC_GLOB,
-      grammar::NODE_TYPES_TSC_GLOB,
-      grammar::HIGHLIGHTS_QUERY_TSC_GLOB,
-      "[id]?.ts",
-      "string.special.path",
-      [("literal", "[id]"), ("literal", ".ts")].as_slice(),
-    ),
   ] {
     let language = language.into();
     let mut parser = Parser::new();

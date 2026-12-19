@@ -17,7 +17,6 @@ const {
   py_glob,
   rs_glob,
   rs_globset,
-  tsc_glob,
 } = languages;
 
 for (const { name, language, source, row, lineStart, entries } of [
@@ -125,19 +124,6 @@ for (const { name, language, source, row, lineStart, entries } of [
       { start: 16, pattern: "{src/**,tests}" },
     ],
   },
-  {
-    name: "TSConfig include and exclude",
-    language: tsc_glob,
-    source:
-      '{"include":["src","tests/**/*.ts"],"exclude":["dist"],"files":["main.ts"]}',
-    row: 0,
-    lineStart: 0,
-    entries: [
-      { start: 13, pattern: "src" },
-      { start: 19, pattern: "tests/**/*.ts" },
-      { start: 47, pattern: "dist" },
-    ],
-  },
 ]) {
   test(`each injected pattern in ${name} keeps its structure and host positions`, () => {
     const parser = createParser(language);
@@ -186,11 +172,6 @@ test("fresh parses of empty entries keep their distinct host positions", () => {
     { language: py_glob, source: '["",""]', positions: [2, 5] },
     { language: rs_glob, source: `members = ["", '']`, positions: [12, 16] },
     { language: rs_globset, source: '["",""]', positions: [2, 5] },
-    {
-      language: tsc_glob,
-      source: '{"include":["",""],"exclude":[]}',
-      positions: [13, 16],
-    },
   ]) {
     const parser = createParser(language);
     for (const position of positions) {
@@ -215,10 +196,10 @@ for (const { language, decoded, source, offsets, type, span, spelling } of [
     spelling: String.raw`\u003F`,
   },
   {
-    language: tsc_glob,
-    decoded: "tests/*.ts",
-    source: String.raw`{"include":["tests/\u002a.ts"]}`,
-    offsets: [13, 14, 15, 16, 17, 18, 19, 25, 26, 27, 28],
+    language: minimatch,
+    decoded: "tests/*.js",
+    source: String.raw`{"files":["tests/\u002a.js"]}`,
+    offsets: [11, 12, 13, 14, 15, 16, 17, 23, 24, 25, 26],
     type: "wildcard",
     span: [6, 7],
     spelling: String.raw`\u002a`,
@@ -236,16 +217,16 @@ for (const { language, decoded, source, offsets, type, span, spelling } of [
   });
 }
 
-test("a BOM inside an injected TSConfig string belongs to its literal", () => {
-  const source = '{"include":["\uFEFFsrc"]}';
-  const root = createParser(tsc_glob).parse(source, null, {
-    includedRanges: [range(13, 17)],
+test("a BOM inside an injected package.json files entry belongs to its literal", () => {
+  const source = '{"files":["\uFEFFsrc"]}';
+  const root = createParser(minimatch).parse(source, null, {
+    includedRanges: [range(11, 15)],
   }).rootNode;
   assert.equal(root.toString(), "(pattern (component (literal)))");
   const [literal] = root.descendantsOfType("literal");
   assert.deepEqual(
     [literal.text, literal.startIndex, literal.endIndex],
-    ["\uFEFFsrc", 13, 17],
+    ["\uFEFFsrc", 11, 15],
   );
 });
 

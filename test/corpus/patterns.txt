@@ -8,7 +8,6 @@ Empty pattern has no synthetic component
 :language(py_glob)
 :language(rs_glob)
 :language(rs_globset)
-:language(tsc_glob)
 ==================
 
 ---
@@ -117,18 +116,6 @@ Fnmatch keeps consecutive slashes, whitespace and a backslash before a wildcard
   (wildcard))
 
 ==================
-A TSConfig directory shorthand keeps only its written name
-:language(tsc_glob)
-:cst
-==================
-src
----
-
-0:0 - 0:3   pattern
-0:0 - 0:3     component
-0:0 - 0:3       literal `src`
-
-==================
 Leading negations precede a literal hash
 :language(minimatch)
 ==================
@@ -213,7 +200,6 @@ Line breaks and spaces are ordinary text
 :language(py_glob)
 :language(rs_glob)
 :language(rs_globset)
-:language(tsc_glob)
 ==================
  a
  b
@@ -250,7 +236,6 @@ Letters, numbers, spaces and embedded dots stay in one literal
 :language(picomatch)
 :language(posix_glob)
 :language(py_glob)
-:language(tsc_glob)
 ==================
 A..B ９-é_Ⅰ.txt
 ---

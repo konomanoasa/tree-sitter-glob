@@ -17,7 +17,6 @@ fn main() {
     ("py_glob/src", "tree-sitter-py-glob"),
     ("rs_glob/src", "tree-sitter-rs-glob"),
     ("rs_globset/src", "tree-sitter-rs-globset"),
-    ("tsc_glob/src", "tree-sitter-tsc-glob"),
   ];
   let headers = [
     "common/posix/scanner.h",

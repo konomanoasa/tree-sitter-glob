@@ -10,7 +10,6 @@ import {
   py_glob,
   rs_glob,
   rs_globset,
-  tsc_glob,
 } from "@konomanoasa/tree-sitter-glob";
 import Parser from "tree-sitter";
 
@@ -92,16 +91,6 @@ for (const { name, language, source, capture, expected } of [
     source: "*.{rs,toml}",
     capture: "punctuation.delimiter",
     expected: [["brace_separator", ","]],
-  },
-  {
-    name: "tsc_glob",
-    language: tsc_glob,
-    source: "[id]?.ts",
-    capture: "string.special.path",
-    expected: [
-      ["literal", "[id]"],
-      ["literal", ".ts"],
-    ],
   },
 ]) {
   test(`Node.js exports the ${name} grammar, node metadata and highlights`, () => {

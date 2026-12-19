@@ -70,7 +70,6 @@ test("each dialect declares its injection name, query and shared dependencies", 
     py_glob: python,
     rs_glob: rust,
     rs_globset: rust,
-    tsc_glob: [],
   };
   const names = Object.keys(shared);
   assert.deepEqual(

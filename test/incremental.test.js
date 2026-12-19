@@ -10,7 +10,6 @@ import {
   py_glob,
   rs_glob,
   rs_globset,
-  tsc_glob,
 } from "@konomanoasa/tree-sitter-glob";
 import Parser from "tree-sitter";
 import { configuration } from "../scripts/tree-sitter.js";
@@ -163,49 +162,32 @@ test("removing a brace close after an unrelated edit restores a set range", () =
   assert.equal(root.descendantsOfType("character_range")[0].text, "a-{");
 });
 
-function suffixEdits(restoredStars) {
-  return [
-    {
-      source: "a/**x/b",
-      deleteCount: 0,
-      insert: "x",
-      stars: ["wildcard", "wildcard"],
-    },
-    { source: "a/**/b", deleteCount: 1, insert: "", stars: restoredStars },
-  ];
-}
-
-for (const { name, language, edits } of [
-  { name: "picomatch", language: picomatch, edits: suffixEdits(["globstar"]) },
+for (const { name, language, restoredStars } of [
+  { name: "picomatch", language: picomatch, restoredStars: ["globstar"] },
   {
     name: "POSIX glob",
     language: posix_glob,
-    edits: suffixEdits(["wildcard", "wildcard"]),
+    restoredStars: ["wildcard", "wildcard"],
   },
   {
     name: "Python fnmatch",
     language: py_fnmatch,
-    edits: suffixEdits(["wildcard", "wildcard"]),
+    restoredStars: ["wildcard", "wildcard"],
   },
-  { name: "Python glob", language: py_glob, edits: suffixEdits(["globstar"]) },
-  {
-    name: "TSConfig",
-    language: tsc_glob,
-    edits: [
-      {
-        source: "a/**b",
-        deleteCount: 1,
-        insert: "",
-        stars: ["wildcard", "wildcard"],
-      },
-      { source: "a/**/b", deleteCount: 0, insert: "/", stars: ["globstar"] },
-    ],
-  },
+  { name: "Python glob", language: py_glob, restoredStars: ["globstar"] },
 ]) {
   test(`both ${name} stars have the expected classification after suffix edits`, () => {
     const parser = createParser(language);
     let tree = parser.parse("a/**/b");
-    for (const { source, deleteCount, insert, stars } of edits) {
+    for (const { source, deleteCount, insert, stars } of [
+      {
+        source: "a/**x/b",
+        deleteCount: 0,
+        insert: "x",
+        stars: ["wildcard", "wildcard"],
+      },
+      { source: "a/**/b", deleteCount: 1, insert: "", stars: restoredStars },
+    ]) {
       replace(tree, 4, deleteCount, insert);
       tree = parser.parse(source, tree);
       assert.equal(tree.rootNode.hasError, false, source);
@@ -618,10 +600,7 @@ for (const grammar of configuration.grammars) {
     const broken = Buffer.from([0x5b, 0xff, 0x5d, 0x2a]);
     const repaired = parseUtf8(grammar, broken, false, ["1 1 a"]);
     const fresh = parseUtf8(grammar, "[a]*", false);
-    assert.match(
-      fresh.join("\n"),
-      name === "tsc_glob" ? /literal `\[a\]`/ : /set_character/,
-    );
+    assert.match(fresh.join("\n"), /set_character/);
     assert.deepEqual(repaired, fresh);
   });
 
@@ -647,13 +626,9 @@ for (const grammar of configuration.grammars) {
       assert.match(rows, /0:0 +- 0:3 +literal/);
       assert.match(rows, /0:3 +- 0:4 +path_separator/);
     }
-    if (name === "tsc_glob") {
-      assert.match(rows, /0:4 +- 0:12 +literal/);
-    } else {
-      assert.match(rows, /0:4 +- 0:12 +bracket_expression/);
-      assert.match(rows, /0:5 +- 0:11 +character_range/);
-      assert.match(rows, /0:7 +- 0:11 +end: set_character/);
-    }
+    assert.match(rows, /0:4 +- 0:12 +bracket_expression/);
+    assert.match(rows, /0:5 +- 0:11 +character_range/);
+    assert.match(rows, /0:7 +- 0:11 +end: set_character/);
   });
 }
 
@@ -876,16 +851,6 @@ for (const {
     leaf: "set_character",
     span: [6, 7],
   },
-  {
-    name: "TSConfig include",
-    language: tsc_glob,
-    source: '{\n"include":["tests/**/*.ts"]}',
-    start: 14,
-    lineStart: 2,
-    pattern: "tests/**/*.ts",
-    leaf: "globstar",
-    span: [6, 8],
-  },
 ]) {
   test(`inserting a line before a ${name} moves its tree and ${leaf}`, () => {
     const parser = createParser(language);
@@ -960,7 +925,7 @@ for (const { language, open, separator, close } of [
       }
       checkList(resumed, "resumed");
       replace(resumed, source.length, 0, "/");
-      const next = source + "/";
+      const next = `${source}/`;
       checkList(parser.parse(next, resumed), "reused");
       checkList(parser.parse(next), "fresh after edit");
     }

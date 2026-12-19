@@ -13,11 +13,11 @@ Repository = "https://github.com/konomanoasa/tree-sitter-glob"
 [dependency-groups]
 dev = [
     "poethepoet==0.49.0",
-    "ruff==0.17.7",
+    "ruff==0.17.8",
     "setuptools==84.2.1",
     "tree-sitter==0.27.0",
     "twine==7.0.0",
-    "ty==1.4.0",
+    "ty==1.5.0",
 ]
 
 [build-system]
@@ -37,7 +37,6 @@ packages = [
     "tree_sitter_glob.queries_py_glob",
     "tree_sitter_glob.queries_rs_glob",
     "tree_sitter_glob.queries_rs_globset",
-    "tree_sitter_glob.queries_tsc_glob",
 ]
 
 [tool.setuptools.package-dir]
@@ -51,7 +50,6 @@ tree_sitter_glob = "bindings/python"
 "tree_sitter_glob.queries_py_glob" = "py_glob/queries"
 "tree_sitter_glob.queries_rs_glob" = "rs_glob/queries"
 "tree_sitter_glob.queries_rs_globset" = "rs_globset/queries"
-"tree_sitter_glob.queries_tsc_glob" = "tsc_glob/queries"
 
 [tool.setuptools.package-data]
 tree_sitter_glob = ["*.pyi", "py.typed"]
@@ -64,7 +62,6 @@ tree_sitter_glob = ["*.pyi", "py.typed"]
 "tree_sitter_glob.queries_py_glob" = ["*.scm"]
 "tree_sitter_glob.queries_rs_glob" = ["*.scm"]
 "tree_sitter_glob.queries_rs_globset" = ["*.scm"]
-"tree_sitter_glob.queries_tsc_glob" = ["*.scm"]
 
 [tool.poe]
 executor.type = "simple"
@@ -137,8 +134,4 @@ cache-keys = [
     { file = "rs_globset/src/*.h" },
     { file = "rs_globset/src/tree_sitter/*.h" },
     { file = "setup.py" },
-    { file = "tsc_glob/queries/*.scm" },
-    { file = "tsc_glob/src/*.c" },
-    { file = "tsc_glob/src/*.h" },
-    { file = "tsc_glob/src/tree_sitter/*.h" },
 ]

@@ -6,7 +6,6 @@ Globstar occupies an entire component
 :language(py_glob)
 :language(rs_glob)
 :language(rs_globset)
-:language(tsc_glob)
 ==================
 dist/**/*.js
 ---
@@ -30,7 +29,6 @@ Adjacent letters keep two stars in an ordinary component
 :language(posix_glob)
 :language(py_glob)
 :language(rs_globset)
-:language(tsc_glob)
 ==================
 crates/**x/ok
 ---
@@ -56,7 +54,6 @@ A workspace member may end in a wildcard component
 :language(py_glob)
 :language(rs_glob)
 :language(rs_globset)
-:language(tsc_glob)
 ==================
 crates/*
 ---
@@ -76,7 +73,6 @@ Recursive component and single-character wildcard retain their spelling
 :language(py_glob)
 :language(rs_glob)
 :language(rs_globset)
-:language(tsc_glob)
 ==================
 crates/**/lib?.rs
 ---
@@ -241,50 +237,6 @@ Three stars stay separate next to a recursive component
   (path_separator)
   (component
     (globstar)))
-
-==================
-TSConfig keeps embedded, excessive and trailing stars as individual wildcards
-:language(tsc_glob)
-==================
-a**/***/src/**
----
-
-(pattern
-  (component
-    (literal)
-    (wildcard)
-    (wildcard))
-  (path_separator)
-  (component
-    (wildcard)
-    (wildcard)
-    (wildcard))
-  (path_separator)
-  (component
-    (literal))
-  (path_separator)
-  (component
-    (wildcard)
-    (wildcard)))
-
-==================
-TSConfig recognizes a recursive directory before a backslash and preserves empty path portions
-:language(tsc_glob)
-==================
-**\!{pages}//[id].ts/
----
-
-(pattern
-  (component
-    (globstar))
-  (path_separator)
-  (component
-    (literal))
-  (path_separator)
-  (path_separator)
-  (component
-    (literal))
-  (path_separator))
 
 ==================
 Three consecutive stars are invalid in a Rust glob component

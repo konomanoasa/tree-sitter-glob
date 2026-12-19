@@ -81,14 +81,6 @@ class BindingsTest(unittest.TestCase):
                 "punctuation.delimiter",
                 [("brace_separator", b",")],
             ),
-            (
-                "tsc_glob",
-                grammar.language_tsc_glob,
-                grammar.HIGHLIGHTS_QUERY_TSC_GLOB,
-                b"[id]?.ts",
-                "string.special.path",
-                [("literal", b"[id]"), ("literal", b".ts")],
-            ),
         ]
         for name, capsule, highlights, source, capture, expected in cases:
             with self.subTest(language=name):

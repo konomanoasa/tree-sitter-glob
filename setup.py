@@ -33,8 +33,6 @@ setup(
                 "rs_glob/src/scanner.c",
                 "rs_globset/src/parser.c",
                 "rs_globset/src/scanner.c",
-                "tsc_glob/src/parser.c",
-                "tsc_glob/src/scanner.c",
             ],
             include_dirs=[
                 "minimatch/src",
@@ -46,7 +44,6 @@ setup(
                 "py_glob/src",
                 "rs_glob/src",
                 "rs_globset/src",
-                "tsc_glob/src",
             ],
             depends=[
                 "common/posix/scanner.h",
@@ -74,8 +71,6 @@ setup(
                 "rs_glob/src/tree_sitter/parser.h",
                 "rs_globset/src/tokens.h",
                 "rs_globset/src/tree_sitter/parser.h",
-                "tsc_glob/src/tokens.h",
-                "tsc_glob/src/tree_sitter/parser.h",
             ],
             extra_compile_args=["/std:c17", "/utf-8"]
             if sys.platform == "win32"

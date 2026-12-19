@@ -24,4 +24,3 @@ export const py_fnmatch = language("py_fnmatch");
 export const py_glob = language("py_glob");
 export const rs_glob = language("rs_glob");
 export const rs_globset = language("rs_globset");
-export const tsc_glob = language("tsc_glob");

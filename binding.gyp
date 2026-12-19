@@ -21,9 +21,7 @@
         "rs_glob/src/parser.c",
         "rs_glob/src/scanner.c",
         "rs_globset/src/parser.c",
-        "rs_globset/src/scanner.c",
-        "tsc_glob/src/parser.c",
-        "tsc_glob/src/scanner.c"
+        "rs_globset/src/scanner.c"
       ],
       "include_dirs": [
         "minimatch/src",
@@ -34,8 +32,7 @@
         "py_fnmatch/src",
         "py_glob/src",
         "rs_glob/src",
-        "rs_globset/src",
-        "tsc_glob/src"
+        "rs_globset/src"
       ],
       "dependencies": [
         "<!(node -p \"require('node-addon-api').targets\"):node_addon_api_except"

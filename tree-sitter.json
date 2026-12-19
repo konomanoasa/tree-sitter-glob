@@ -112,17 +112,6 @@
         "common/rust/scanner.h",
         "rs_globset/src/tokens.h"
       ]
-    },
-    {
-      "name": "tsc_glob",
-      "title": "TSConfig glob pattern",
-      "scope": "source.tsc_glob",
-      "path": "tsc_glob",
-      "injection-regex": "^tsc_glob$",
-      "highlights": "tsc_glob/queries/highlights.scm",
-      "external-files": [
-        "tsc_glob/src/tokens.h"
-      ]
     }
   ],
   "metadata": {

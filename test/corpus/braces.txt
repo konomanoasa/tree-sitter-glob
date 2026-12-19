@@ -24,7 +24,6 @@ The extension list owns its comma and both named alternatives
 Literal-brace dialects keep the extension list in a single literal
 :language(py_glob)
 :language(rs_glob)
-:language(tsc_glob)
 ==================
 *.{rs,toml}
 ---

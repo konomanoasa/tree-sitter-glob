@@ -11,7 +11,6 @@ const TSLanguage *tree_sitter_py_fnmatch(void);
 const TSLanguage *tree_sitter_py_glob(void);
 const TSLanguage *tree_sitter_rs_glob(void);
 const TSLanguage *tree_sitter_rs_globset(void);
-const TSLanguage *tree_sitter_tsc_glob(void);
 
 static PyObject *language_minimatch(PyObject *self, PyObject *args) {
   (void)self;
@@ -103,16 +102,6 @@ static PyObject *language_rs_globset(PyObject *self, PyObject *args) {
   );
 }
 
-static PyObject *language_tsc_glob(PyObject *self, PyObject *args) {
-  (void)self;
-  (void)args;
-  return PyCapsule_New(
-    (void *)tree_sitter_tsc_glob(),
-    "tree_sitter.Language",
-    NULL
-  );
-}
-
 static PyMethodDef methods[] = {
   {"language_minimatch",
     language_minimatch,
@@ -150,10 +139,6 @@ static PyMethodDef methods[] = {
     language_rs_globset,
     METH_NOARGS,
     "Return the rs_globset language capsule."},
-  {"language_tsc_glob",
-    language_tsc_glob,
-    METH_NOARGS,
-    "Return the tsc_glob language capsule."},
   {NULL, NULL, 0, NULL},
 };
 

@@ -10,7 +10,6 @@ unsafe extern "C" {
   fn tree_sitter_py_glob() -> *const ();
   fn tree_sitter_rs_glob() -> *const ();
   fn tree_sitter_rs_globset() -> *const ();
-  fn tree_sitter_tsc_glob() -> *const ();
 }
 
 pub const LANGUAGE_MINIMATCH: LanguageFn =
@@ -75,10 +74,3 @@ pub const NODE_TYPES_RS_GLOBSET: &str =
   include_str!("../../rs_globset/src/node-types.json");
 pub const HIGHLIGHTS_QUERY_RS_GLOBSET: &str =
   include_str!("../../rs_globset/queries/highlights.scm");
-
-pub const LANGUAGE_TSC_GLOB: LanguageFn =
-  unsafe { LanguageFn::from_raw(tree_sitter_tsc_glob) };
-pub const NODE_TYPES_TSC_GLOB: &str =
-  include_str!("../../tsc_glob/src/node-types.json");
-pub const HIGHLIGHTS_QUERY_TSC_GLOB: &str =
-  include_str!("../../tsc_glob/queries/highlights.scm");

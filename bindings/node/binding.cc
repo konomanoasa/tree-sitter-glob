@@ -10,7 +10,6 @@ extern "C" const TSLanguage *tree_sitter_py_fnmatch();
 extern "C" const TSLanguage *tree_sitter_py_glob();
 extern "C" const TSLanguage *tree_sitter_rs_glob();
 extern "C" const TSLanguage *tree_sitter_rs_globset();
-extern "C" const TSLanguage *tree_sitter_tsc_glob();
 
 namespace {
 
@@ -33,8 +32,7 @@ constexpr Grammar grammars[] = {
   {"py_fnmatch", tree_sitter_py_fnmatch},
   {"py_glob", tree_sitter_py_glob},
   {"rs_glob", tree_sitter_rs_glob},
-  {"rs_globset", tree_sitter_rs_globset},
-  {"tsc_glob", tree_sitter_tsc_glob}
+  {"rs_globset", tree_sitter_rs_globset}
 };
 
 Napi::Object Init(Napi::Env env, Napi::Object exports) {

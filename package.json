@@ -88,12 +88,6 @@
     "setup.py",
     "test/bindings.test.rs",
     "tree-sitter.json",
-    "tsc_glob/grammar.js",
-    "tsc_glob/queries/*.scm",
-    "tsc_glob/src/*.c",
-    "tsc_glob/src/*.h",
-    "tsc_glob/src/*.json",
-    "tsc_glob/src/tree_sitter/*.h",
     "unicode/*.js",
     "unicode/*.json"
   ],
@@ -125,8 +119,8 @@
     "@types/node": "26.6.12",
     "@unicode/unicode-18.0.0": "2.1.1",
     "node-gyp": "13.2.0",
-    "tree-sitter-cli": "0.27.2",
-    "typescript": "7.0.2"
+    "tree-sitter-cli": "0.27.3",
+    "typescript": "7.1.2"
   },
   "allowScripts": {
     "tree-sitter": true,

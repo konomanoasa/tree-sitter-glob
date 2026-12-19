@@ -14,8 +14,6 @@
 #include "../rs_glob/src/scanner.c"
 #elif defined(TEST_RS_GLOBSET)
 #include "../rs_globset/src/scanner.c"
-#elif defined(TEST_TSC_GLOB)
-#include "../tsc_glob/src/scanner.c"
 #else
 #include "../minimatch/src/scanner.c"
 #endif
@@ -458,32 +456,6 @@ static void range_and_class_lookahead_leave_only_the_opener_in_the_token(void) {
   assert(input.lexer.result_symbol == CLASS_OPEN && input.end == 1);
   tree_sitter_rs_globset_external_scanner_destroy(scanner);
 }
-#elif defined(TEST_TSC_GLOB)
-static void globstar_leaves_the_separator_and_literal_reads_through_nul(void) {
-  void *scanner = tree_sitter_tsc_glob_external_scanner_create();
-  const bool valid[TOKEN_COUNT] = {[GLOBSTAR] = true, [LITERAL] = true};
-  Input input = source("**\\dir");
-  assert(
-    tree_sitter_tsc_glob_external_scanner_scan(scanner, &input.lexer, valid)
-  );
-  assert(input.lexer.result_symbol == GLOBSTAR && input.offset == 2);
-  assert(input.lexer.lookahead == '\\');
-
-  char state[TREE_SITTER_SERIALIZATION_BUFFER_SIZE];
-  unsigned size =
-    tree_sitter_tsc_glob_external_scanner_serialize(scanner, state);
-  assert(size == 0);
-  tree_sitter_tsc_glob_external_scanner_destroy(scanner);
-  scanner = tree_sitter_tsc_glob_external_scanner_create();
-  tree_sitter_tsc_glob_external_scanner_deserialize(scanner, state, size);
-  input = source_with_length("\0x?", 3);
-  assert(
-    tree_sitter_tsc_glob_external_scanner_scan(scanner, &input.lexer, valid)
-  );
-  assert(input.lexer.result_symbol == LITERAL && input.offset == 2);
-  assert(input.lexer.lookahead == '?');
-  tree_sitter_tsc_glob_external_scanner_destroy(scanner);
-}
 #else
 static void restored_dollar_state_suppresses_only_enclosed_openers(void) {
   const bool valid[TOKEN_COUNT] = {[LITERAL] = true, [LIST_OPEN] = true};
@@ -596,8 +568,6 @@ int main(void) {
   restored_scanner_uses_only_the_current_grammar_context();
 #elif defined(TEST_RS_GLOBSET)
   range_and_class_lookahead_leave_only_the_opener_in_the_token();
-#elif defined(TEST_TSC_GLOB)
-  globstar_leaves_the_separator_and_literal_reads_through_nul();
 #else
   restored_dollar_state_suppresses_only_enclosed_openers();
   group_previews_leave_only_the_opener_in_the_token();
