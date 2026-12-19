@@ -4,6 +4,7 @@ import {
   mkdirSync,
   mkdtempDisposableSync,
   readFileSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -12,24 +13,75 @@ import { fileURLToPath } from "node:url";
 import unicode from "../unicode/properties.json" with { type: "json" };
 
 export const root = resolve(import.meta.dirname, "..");
+export const packageName = JSON.parse(
+  readFileSync(join(root, "package.json"), "utf8"),
+)
+  .name.split("/")
+  .at(-1);
 export const configuration = JSON.parse(
   readFileSync(join(root, "tree-sitter.json"), "utf8"),
 );
-const { grammars } = configuration;
-const cli = fileURLToPath(
-  new URL(
-    process.platform === "win32" ? "tree-sitter.exe" : "tree-sitter",
-    import.meta.resolve("tree-sitter-cli/package.json"),
-  ),
-);
-const libraryExtension = process.platform === "win32" ? "dll" : "so";
+if (
+  !Array.isArray(configuration.grammars) ||
+  configuration.grammars.length === 0
+)
+  throw new Error("tree-sitter.json must define at least one grammar.");
+export const grammars = configuration.grammars.map((grammar) => {
+  const {
+    name,
+    path,
+    scope,
+    highlights,
+    "external-files": externalFiles,
+  } = grammar;
+  if (
+    ![name, path, scope].every(
+      (value) => typeof value === "string" && value.length > 0,
+    )
+  )
+    throw new Error("Each grammar requires a name, path and scope.");
+  return {
+    name,
+    path,
+    scope,
+    highlights: [].concat(highlights ?? []),
+    externalFiles: externalFiles ?? [],
+  };
+});
 
+const buildTimeoutMs = 60_000;
+const commandOutputLimitBytes = 256 * 1024 * 1024;
 const fuzzOutputLimitBytes = 16 * 1024 * 1024;
 const fuzzTimeoutMs = 600_000;
 const queryTimeoutMs = 60_000;
+const missingCliMessage = "Tree-sitter CLI is missing; run npm ci.";
+
+function treeSitterExecutable() {
+  try {
+    return join(
+      dirname(
+        fileURLToPath(import.meta.resolve("tree-sitter-cli/package.json")),
+      ),
+      process.platform === "win32" ? "tree-sitter.exe" : "tree-sitter",
+    );
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      "code" in error &&
+      error.code === "ERR_MODULE_NOT_FOUND"
+    ) {
+      throw new Error(missingCliMessage, { cause: error });
+    }
+    throw error;
+  }
+}
 
 function resultStatus(result, command = "Tree-sitter CLI") {
-  if (result.error) throw result.error;
+  if (result.error) {
+    if (command === "Tree-sitter CLI" && result.error.code === "ENOENT")
+      throw new Error(missingCliMessage, { cause: result.error });
+    throw result.error;
+  }
   if (result.signal) {
     process.stderr.write(`${command} terminated by ${result.signal}.\n`);
     return 1;
@@ -37,31 +89,65 @@ function resultStatus(result, command = "Tree-sitter CLI") {
   return result.status ?? 1;
 }
 
-export function runTreeSitter(args, options = {}) {
-  using scratch = mkdtempDisposableSync(join(tmpdir(), "glob-cli-"));
-  writeFileSync(
-    join(scratch.path, "config.json"),
-    JSON.stringify({ "parser-directories": [] }),
-  );
-  return spawnSync(cli, args, {
-    cwd: root,
-    encoding: "utf8",
-    ...options,
-    env: {
-      ...process.env,
-      TMPDIR: scratch.path,
-      TMP: scratch.path,
-      TEMP: scratch.path,
-      TREE_SITTER_DIR: scratch.path,
-      TREE_SITTER_LIBDIR: scratch.path,
-      ...(process.platform === "darwin"
-        ? { CC: process.env.CC ?? "/opt/homebrew/opt/llvm/bin/clang" }
-        : {}),
-      NO_COLOR: "1",
-      TREE_SITTER_SEED: process.env.TREE_SITTER_SEED ?? "1",
-      ...options.env,
+export function createTreeSitter() {
+  const scratch = mkdtempDisposableSync(join(tmpdir(), `${packageName}-`));
+  const directory = scratch.path;
+  const parsers = join(directory, "parsers");
+  const configPath = join(directory, "config.json");
+  const library = join(directory, "lib");
+  try {
+    mkdirSync(parsers);
+    mkdirSync(library);
+    symlinkSync(root, join(parsers, packageName), "junction");
+    writeFileSync(
+      configPath,
+      JSON.stringify({ "parser-directories": [parsers] }),
+    );
+  } catch (error) {
+    scratch.remove();
+    throw error;
+  }
+
+  let closed = false;
+  function close() {
+    if (!closed) scratch.remove();
+    closed = true;
+  }
+  return {
+    directory,
+    configPath,
+    close,
+    [Symbol.dispose]: close,
+    run(args, options = {}) {
+      if (closed) throw new Error("Tree-sitter runner is closed.");
+      return spawnSync(treeSitterExecutable(), args, {
+        cwd: root,
+        encoding: "utf8",
+        maxBuffer: commandOutputLimitBytes,
+        windowsHide: true,
+        killSignal: "SIGKILL",
+        ...options,
+        env: {
+          ...process.env,
+          ...(process.platform === "darwin"
+            ? { CC: process.env.CC ?? "/opt/homebrew/opt/llvm/bin/clang" }
+            : {}),
+          APPDATA: directory,
+          LOCALAPPDATA: directory,
+          XDG_CACHE_HOME: directory,
+          XDG_CONFIG_HOME: directory,
+          NO_COLOR: "1",
+          TMPDIR: directory,
+          TMP: directory,
+          TEMP: directory,
+          TREE_SITTER_DIR: directory,
+          TREE_SITTER_LIBDIR: library,
+          TREE_SITTER_SEED: process.env.TREE_SITTER_SEED ?? "1",
+          ...options.env,
+        },
+      });
     },
-  });
+  };
 }
 
 export function scannerHeaders(grammar) {
@@ -110,32 +196,45 @@ function tokenHeader(name, externals) {
 }
 
 export function generateParsers(outputRoot = root) {
-  for (const { name, path } of grammars) {
-    const src = join(outputRoot, path, "src");
-    mkdirSync(src, { recursive: true });
-    const result = runTreeSitter(
+  using runner = createTreeSitter();
+  for (const grammar of grammars) {
+    const output = join(outputRoot, grammar.path, "src");
+    mkdirSync(output, { recursive: true });
+    const result = runner.run(
       [
         "generate",
-        join(root, path, "grammar.js"),
+        join(root, grammar.path, "grammar.js"),
         "--abi",
         "latest",
         "--output",
-        src,
+        output,
       ],
       { stdio: "inherit" },
     );
     if (resultStatus(result) !== 0)
-      throw new Error(`Parser generation failed for ${name}.`);
-
-    const grammar = JSON.parse(readFileSync(join(src, "grammar.json"), "utf8"));
-    writeFileSync(join(src, "tokens.h"), tokenHeader(name, grammar.externals));
+      throw new Error(`Parser generation failed for ${grammar.name}.`);
+    const { externals } = JSON.parse(
+      readFileSync(join(output, "grammar.json"), "utf8"),
+    );
+    writeFileSync(
+      join(output, "tokens.h"),
+      tokenHeader(grammar.name, externals),
+    );
   }
 }
 
-export function buildParser({ name, path }, directory) {
+export function buildParser(runner, grammar, directory = runner.directory) {
+  const output = join(
+    directory,
+    `${grammar.name}.${process.platform === "win32" ? "dll" : "so"}`,
+  );
   mkdirSync(directory, { recursive: true });
-  const output = join(directory, `${name}.${libraryExtension}`);
-  const result = runTreeSitter(["build", "--output", output, join(root, path)]);
+  const result = runner.run(
+    ["build", "--output", output, join(root, grammar.path)],
+    {
+      timeout: buildTimeoutMs,
+    },
+  );
   if (resultStatus(result) !== 0)
     throw new Error(result.stderr || result.stdout || "Parser build failed.");
   return output;
@@ -153,7 +252,7 @@ export function copyGrammarFiles(directory, ...extraPaths) {
     cpSync(join(root, path), join(directory, path), { recursive: true });
 }
 
-function testCorpus(args) {
+function testCorpus(runner, args) {
   const update = args.some(
     (arg) => arg === "--update" || /^-[dD0rh]*u/.test(arg),
   );
@@ -166,28 +265,20 @@ function testCorpus(args) {
   ) {
     throw new Error("Use tree-sitter test directly to keep debug output.");
   }
-  using scratch = update
-    ? null
-    : mkdtempDisposableSync(join(tmpdir(), "glob-corpus-"));
-  if (scratch) {
-    copyGrammarFiles(scratch.path, "test/corpus");
-  }
-  const cwd = scratch?.path ?? root;
-  const result = runTreeSitter(["test", ...args], { cwd, stdio: "inherit" });
-  return resultStatus(result);
+  const cwd = update ? root : join(runner.directory, "corpus");
+  if (!update) copyGrammarFiles(cwd, "test/corpus");
+  return resultStatus(runner.run(["test", ...args], { cwd, stdio: "inherit" }));
 }
 
-function fuzzParsers(args) {
-  using scratch = mkdtempDisposableSync(join(tmpdir(), "glob-fuzz-"));
+function fuzzParsers(runner, args) {
   for (const grammar of grammars) {
-    const library = buildParser(grammar, scratch.path);
-    const result = runTreeSitter(
+    const library = buildParser(runner, grammar);
+    const result = runner.run(
       ["fuzz", "--lib-path", library, "--lang-name", grammar.name, ...args],
       {
         cwd: process.cwd(),
         maxBuffer: fuzzOutputLimitBytes,
         timeout: fuzzTimeoutMs,
-        killSignal: "SIGKILL",
       },
     );
     process.stdout.write(result.stdout ?? "");
@@ -204,45 +295,53 @@ function fuzzParsers(args) {
   return 0;
 }
 
-function main(args) {
-  if (
-    ["generate-all", "build-all", "check-queries"].includes(args[0]) &&
-    args.length !== 1
-  )
-    throw new Error(`Usage: node scripts/tree-sitter.js ${args[0]}`);
-  if (args[0] === "build-all") {
-    for (const grammar of grammars) buildParser(grammar, join(root, "parsers"));
-  } else if (args[0] === "generate-all") generateParsers();
-  else if (args[0] === "test-corpus") return testCorpus(args.slice(1));
-  else if (args[0] === "fuzz-all") return fuzzParsers(args.slice(1));
-  else if (args[0] === "check-queries") {
-    const result = spawnSync(
-      "ts_query_ls",
-      [
-        "check",
-        "--format",
-        "--config",
-        readFileSync(join(root, ".tsqueryrc.json"), "utf8"),
-        ...grammars.map(({ highlights }) => dirname(highlights)),
-      ],
-      {
-        cwd: root,
-        timeout: queryTimeoutMs,
-        killSignal: "SIGKILL",
-        stdio: "inherit",
-      },
-    );
-    return resultStatus(result, "ts_query_ls");
-  } else {
-    const result = runTreeSitter(args, {
+function checkQueries() {
+  const result = spawnSync(
+    "ts_query_ls",
+    [
+      "check",
+      "--format",
+      "--config",
+      readFileSync(join(root, ".tsqueryrc.json"), "utf8"),
+      ...grammars.map(({ highlights }) => dirname(highlights[0])),
+    ],
+    {
+      cwd: root,
+      timeout: queryTimeoutMs,
+      killSignal: "SIGKILL",
       stdio: "inherit",
-      cwd: process.cwd(),
-    });
-    return resultStatus(result);
-  }
-  return 0;
+    },
+  );
+  return resultStatus(result, "ts_query_ls");
 }
 
+function main(args) {
+  const [command, ...rest] = args;
+  if (
+    ["generate-all", "build-all", "check-queries"].includes(command) &&
+    rest.length !== 0
+  )
+    throw new Error(`Usage: node scripts/tree-sitter.js ${command}`);
+  if (command === "generate-all") {
+    generateParsers();
+    return 0;
+  }
+  if (command === "check-queries") return checkQueries();
+  using runner = createTreeSitter();
+  if (command === "build-all") {
+    for (const grammar of grammars)
+      buildParser(runner, grammar, join(root, "parsers"));
+    return 0;
+  }
+  if (command === "test-corpus") return testCorpus(runner, rest);
+  if (command === "fuzz-all") return fuzzParsers(runner, rest);
+  return resultStatus(
+    runner.run(args, { cwd: process.cwd(), stdio: "inherit" }),
+  );
+}
+
+if (import.meta.main === undefined)
+  throw new Error("Node.js 24.21.0 or later is required.");
 if (import.meta.main) {
   try {
     process.exitCode = main(process.argv.slice(2));

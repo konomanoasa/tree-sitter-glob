@@ -156,47 +156,35 @@
                 "name": "extglob"
               },
               {
-                "type": "ALIAS",
-                "content": {
-                  "type": "STRING",
-                  "value": "}"
-                },
-                "named": true,
-                "value": "literal"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "STRING",
-                  "value": ","
-                },
-                "named": true,
-                "value": "literal"
-              },
-              {
                 "type": "SYMBOL",
                 "name": "extglob_prefix"
-              },
-              {
-                "type": "ALIAS",
-                "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "STRING",
-                      "value": "|"
-                    },
-                    {
-                      "type": "STRING",
-                      "value": ")"
-                    }
-                  ]
-                },
-                "named": true,
-                "value": "literal"
               }
             ]
           }
+        }
+      ]
+    },
+    "literal": {
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "REPEAT1",
+        "content": {
+          "type": "SYMBOL",
+          "name": "_literal"
+        }
+      }
+    },
+    "extglob_open": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "extglob_operator"
+        },
+        {
+          "type": "STRING",
+          "value": "("
         }
       ]
     },
@@ -405,24 +393,6 @@
           {
             "type": "SYMBOL",
             "name": "extglob_prefix"
-          },
-          {
-            "type": "ALIAS",
-            "content": {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "STRING",
-                  "value": "|"
-                },
-                {
-                  "type": "STRING",
-                  "value": ")"
-                }
-              ]
-            },
-            "named": true,
-            "value": "literal"
           }
         ]
       }
@@ -588,35 +558,8 @@
             "name": "literal_braces"
           },
           {
-            "type": "ALIAS",
-            "content": {
-              "type": "STRING",
-              "value": ","
-            },
-            "named": true,
-            "value": "literal"
-          },
-          {
             "type": "SYMBOL",
             "name": "extglob_prefix"
-          },
-          {
-            "type": "ALIAS",
-            "content": {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "STRING",
-                  "value": "|"
-                },
-                {
-                  "type": "STRING",
-                  "value": ")"
-                }
-              ]
-            },
-            "named": true,
-            "value": "literal"
           }
         ]
       }
@@ -728,8 +671,46 @@
       ]
     },
     "integer": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "-"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "SYMBOL",
+          "name": "digits"
+        }
+      ]
+    },
+    "digits": {
       "type": "PATTERN",
-      "value": "-?[0-9]+"
+      "value": "[0-9]+"
+    },
+    "extglob_prefix": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_extglob_prefix"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_prefix_paren"
+        }
+      ]
+    },
+    "_prefix_paren": {
+      "type": "PATTERN",
+      "value": "\\("
     },
     "letter": {
       "type": "PATTERN",
@@ -840,24 +821,6 @@
           {
             "type": "SYMBOL",
             "name": "extglob"
-          },
-          {
-            "type": "ALIAS",
-            "content": {
-              "type": "STRING",
-              "value": "}"
-            },
-            "named": true,
-            "value": "literal"
-          },
-          {
-            "type": "ALIAS",
-            "content": {
-              "type": "STRING",
-              "value": ","
-            },
-            "named": true,
-            "value": "literal"
           }
         ]
       }
@@ -1271,15 +1234,6 @@
           {
             "type": "SYMBOL",
             "name": "literal_braces"
-          },
-          {
-            "type": "ALIAS",
-            "content": {
-              "type": "STRING",
-              "value": ","
-            },
-            "named": true,
-            "value": "literal"
           }
         ]
       }
@@ -1693,7 +1647,7 @@
     },
     {
       "type": "SYMBOL",
-      "name": "literal"
+      "name": "_literal"
     },
     {
       "type": "SYMBOL",
@@ -1717,11 +1671,11 @@
     },
     {
       "type": "SYMBOL",
-      "name": "extglob_prefix"
+      "name": "_extglob_prefix"
     },
     {
       "type": "SYMBOL",
-      "name": "extglob_open"
+      "name": "extglob_operator"
     },
     {
       "type": "SYMBOL",

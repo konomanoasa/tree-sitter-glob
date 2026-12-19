@@ -5,9 +5,8 @@
 [![npm](https://img.shields.io/npm/v/@konomanoasa/tree-sitter-glob)](https://www.npmjs.com/package/@konomanoasa/tree-sitter-glob)
 [![PyPI](https://img.shields.io/pypi/v/konomanoasa-tree-sitter-glob)](https://pypi.org/project/konomanoasa-tree-sitter-glob/)
 
-[Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammars for glob patterns in
-`minimatch` 11.0.18, `picomatch` 4.0.7, POSIX.1-2024, Python 3.15.3,
-Python packaging (PEP 639), and Rust’s `glob` 0.3.4 and `globset` 0.4.22 crates.
+[Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammars for
+glob patterns.
 
 ## Installation
 
@@ -17,17 +16,17 @@ npm install @konomanoasa/tree-sitter-glob
 
 ## Grammars
 
-| Grammar ID      | Dialect                    |
-| --------------- | -------------------------- |
-| `minimatch`     | npm `minimatch`            |
-| `pep639_glob`   | PyPA license file patterns |
-| `picomatch`     | npm `picomatch`            |
-| `posix_fnmatch` | POSIX `fnmatch()`          |
-| `posix_glob`    | POSIX `glob()`             |
-| `py_fnmatch`    | Python `fnmatch`           |
-| `py_glob`       | Python `glob`              |
-| `rs_glob`       | Rust `glob::Pattern`       |
-| `rs_globset`    | Rust `globset::Glob`       |
+| Grammar ID      | Dialect                                          |
+| --------------- | ------------------------------------------------ |
+| `minimatch`     | npm `minimatch` 11.0.18                          |
+| `pep639_glob`   | Python packaging license file patterns (PEP 639) |
+| `picomatch`     | npm `picomatch` 4.0.7                            |
+| `posix_fnmatch` | POSIX.1-2024 `fnmatch()`                         |
+| `posix_glob`    | POSIX.1-2024 `glob()`                            |
+| `py_fnmatch`    | Python 3.15.3 `fnmatch`                          |
+| `py_glob`       | Python 3.15.3 `glob`                             |
+| `rs_glob`       | Rust `glob` 0.3.4 (`glob::Pattern`)              |
+| `rs_globset`    | Rust `globset` 0.4.22 (`globset::Glob`)          |
 
 ## Development
 
@@ -38,13 +37,17 @@ npm test
 
 ## Specifications
 
-- [Cargo workspace members](https://doc.rust-lang.org/cargo/reference/workspaces.html#the-members-and-exclude-fields)
-- [minimatch 11.0.18](https://github.com/isaacs/minimatch/blob/v11.0.18/README.md) and the [brace-expansion 5.1.6 `${` exception](https://github.com/juliangruber/brace-expansion/blob/v5.1.6/README.md#api)
+- [minimatch 11.0.18](https://github.com/isaacs/minimatch/blob/v11.0.18/README.md)
+- [brace-expansion 5.1.6 `${` exception](https://github.com/juliangruber/brace-expansion/blob/v5.1.6/README.md#api)
 - [picomatch 4.0.7](https://github.com/micromatch/picomatch/blob/4.0.7/README.md)
-- [POSIX.1-2024 fnmatch()](https://pubs.opengroup.org/onlinepubs/9799919799/functions/fnmatch.html), [POSIX.1-2024 single-character patterns](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html#tag_19_14_01), and [POSIX.1-2024 bracket expressions](https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap09.html#tag_09_03_05)
-- [POSIX.1-2024 glob()](https://pubs.opengroup.org/onlinepubs/9799919799/functions/glob.html) and [POSIX.1-2024 filename expansion patterns](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html#tag_19_14_03)
+- [POSIX.1-2024 fnmatch()](https://pubs.opengroup.org/onlinepubs/9799919799/functions/fnmatch.html)
+- [POSIX.1-2024 glob()](https://pubs.opengroup.org/onlinepubs/9799919799/functions/glob.html)
+- [POSIX.1-2024 pattern matching notation](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html#tag_19_14)
+- [POSIX.1-2024 bracket expressions](https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap09.html#tag_09_03_05)
+- [POSIX.1-2024 regular expression lexical conventions](https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap09.html#tag_09_05_01)
+- [POSIX.1-2024 regular expression and bracket expression grammar](https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap09.html#tag_09_05_02)
+- [POSIX.1-2024 character class names](https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap07.html#tag_07_03_01)
 - [PyPA glob pattern syntax](https://packaging.python.org/en/latest/specifications/glob-patterns/#valid-glob-patterns)
-- [PyPA license files](https://packaging.python.org/en/latest/specifications/pyproject-toml/#license-files)
 - [Python 3.15 fnmatch patterns](https://docs.python.org/3.15/library/fnmatch.html)
 - [Python 3.15 glob pathnames](https://docs.python.org/3.15/library/glob.html)
 - [Rust glob 0.3.4 pattern syntax](https://docs.rs/glob/0.3.4/glob/struct.Pattern.html)

@@ -29,7 +29,6 @@ static inline bool ordinary(TSLexer *lexer, enum PythonPattern pattern) {
 
 static inline bool
 python_set_close_ahead(TSLexer *lexer, enum PythonPattern pattern) {
-  lexer->mark_end(lexer);
   if (lexer->lookahead == '!') advance(lexer);
   if (lexer->lookahead == ']') advance(lexer);
   while (python_character(lexer, pattern)) {
@@ -62,6 +61,7 @@ scan_python(TSLexer *lexer, const bool *valid, enum PythonPattern pattern) {
   if (lexer->lookahead == '[') {
     advance(lexer);
     if (!valid[SET_OPEN]) return emit(lexer, valid, LITERAL);
+    lexer->mark_end(lexer);
     bool closed = python_set_close_ahead(lexer, pattern);
     return emit(lexer, valid, closed ? SET_OPEN : UNMATCHED_OPEN);
   }

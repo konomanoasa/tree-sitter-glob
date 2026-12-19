@@ -8,7 +8,7 @@ function range($, start) {
 
 export function patternTokens($) {
   return [
-    $.literal,
+    $._literal,
     $.escape,
     $.set_open,
     $.set_negation,
@@ -24,6 +24,7 @@ export function patternTokens($) {
 }
 
 export const patternRules = {
+  literal: ($) => prec.right(repeat1($._literal)),
   _part: ($) =>
     choice(
       $.literal,

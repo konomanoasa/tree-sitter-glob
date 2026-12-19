@@ -31,7 +31,7 @@ class BindingsTest(unittest.TestCase):
                 grammar.HIGHLIGHTS_QUERY_PICOMATCH,
                 b"!(tmp)/**",
                 "operator",
-                [("extglob_open", b"!(")],
+                [("extglob_operator", b"!")],
             ),
             (
                 "posix_fnmatch",

@@ -117,6 +117,11 @@
     }
   },
   {
+    "type": "literal",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "pattern",
     "named": true,
     "root": true,
@@ -142,10 +147,6 @@
   },
   {
     "type": "globstar",
-    "named": true
-  },
-  {
-    "type": "literal",
     "named": true
   },
   {

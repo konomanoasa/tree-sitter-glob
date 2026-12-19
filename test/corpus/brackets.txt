@@ -176,7 +176,6 @@ Unclosed bracket permits later wildcards
 (pattern
   (component
     (literal)
-    (literal)
     (wildcard)))
 
 ==================
@@ -418,7 +417,6 @@ An initial closing bracket needs another close to form a fnmatch set
 ---
 
 (pattern
-  (literal)
   (literal))
 
 ==================
@@ -431,8 +429,7 @@ Fnmatch keeps a negation without a complete set in literal text
 ---
 
 0:0 - 0:3   pattern
-0:0 - 0:1     literal `[`
-0:1 - 0:3     literal `!]`
+0:0 - 0:3     literal `[!]`
 
 ==================
 Unmatched fnmatch openers leave both kinds of wildcards active
@@ -444,11 +441,9 @@ Unmatched fnmatch openers leave both kinds of wildcards active
 ---
 
 0:0 - 0:7   pattern
-0:0 - 0:1     literal `[`
-0:1 - 0:3     literal `a/`
+0:0 - 0:3     literal `[a/`
 0:3 - 0:4     wildcard `*`
-0:4 - 0:5     literal `[`
-0:5 - 0:6     literal `[`
+0:4 - 0:6     literal `[[`
 0:6 - 0:7     single_character `?`
 
 ==================
@@ -635,15 +630,11 @@ POSIX fnmatch rejects shared endpoints, classes and equivalence classes as range
 
 (pattern
   (literal)
-  (literal)
-  (literal)
-  (literal)
   (bracket_expression
     (set_open)
     (set_character)
     (set_character)
     (set_character))
-  (literal)
   (literal)
   (bracket_expression
     (set_open)
@@ -679,8 +670,7 @@ POSIX glob identifies a slash before pairing brackets
 
 0:0 - 0:5   pattern
 0:0 - 0:2     component
-0:0 - 0:1       literal `[`
-0:1 - 0:2       literal `a`
+0:0 - 0:2       literal `[a`
 0:2 - 0:3     path_separator `/`
 0:3 - 0:5     component
 0:3 - 0:5       literal `b]`
@@ -724,31 +714,24 @@ POSIX glob never uses a separator as a range endpoint or part of an inner expres
 
 (pattern
   (component
-    (literal)
     (literal))
   (path_separator)
   (component
     (literal))
   (path_separator)
   (component
-    (literal)
-    (literal)
     (literal))
   (path_separator)
   (component
     (literal))
   (path_separator)
   (component
-    (literal)
-    (literal)
     (literal))
   (path_separator)
   (component
     (literal))
   (path_separator)
   (component
-    (literal)
-    (literal)
     (literal))
   (path_separator)
   (component
@@ -772,7 +755,6 @@ a*[/b*/[a?/[\*/[a]
     (wildcard))
   (path_separator)
   (component
-    (literal)
     (literal)
     (single_character))
   (path_separator)
@@ -889,12 +871,10 @@ A pathname keeps empty and negation-only sets as literal text up to the separato
 
 0:0 - 0:6   pattern
 0:0 - 0:2     component
-0:0 - 0:1       literal `[`
-0:1 - 0:2       literal `]`
+0:0 - 0:2       literal `[]`
 0:2 - 0:3     path_separator `/`
 0:3 - 0:6     component
-0:3 - 0:4       literal `[`
-0:4 - 0:6       literal `!]`
+0:3 - 0:6       literal `[!]`
 
 ==================
 A separator ends the search for a closing bracket and permits a later set
@@ -906,7 +886,6 @@ A separator ends the search for a closing bracket and permits a later set
 
 (pattern
   (component
-    (literal)
     (literal))
   (path_separator)
   (component
@@ -927,7 +906,6 @@ x[?[*/
 
 (pattern
   (component
-    (literal)
     (literal)
     (single_character)
     (literal)

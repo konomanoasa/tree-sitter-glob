@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempDisposableSync, readFileSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import {
@@ -15,8 +14,11 @@ import {
   rs_globset,
 } from "@konomanoasa/tree-sitter-glob";
 import Parser from "tree-sitter";
-import { configuration, runTreeSitter } from "../scripts/tree-sitter.js";
+import { configuration, createTreeSitter } from "../scripts/tree-sitter.js";
 import { createParser } from "./support/parser.js";
+
+const runner = createTreeSitter();
+after(() => runner.close());
 
 test("set, brace and extglob delimiters keep their owning capture", () => {
   const expected = [
@@ -35,10 +37,12 @@ test("set, brace and extglob delimiters keep their owning capture", () => {
     ["punctuation.delimiter", "/"],
     ["character.special", "**"],
     ["punctuation.delimiter", "/"],
-    ["operator", "@("],
+    ["operator", "@"],
+    ["punctuation.bracket", "("],
     ["character.special", "*"],
     ["operator", "|"],
     ["punctuation.bracket", "{"],
+    ["number", "-"],
     ["number", "01"],
     ["operator", ".."],
     ["number", "03"],
@@ -74,7 +78,8 @@ test("picomatch distinguishes quoted, escaped and active stars and their enclosi
       .map(({ name, node }) => [name, node.startIndex, node.endIndex]),
     [
       ["operator", 0, 1],
-      ["operator", 1, 3],
+      ["operator", 1, 2],
+      ["punctuation.bracket", 2, 3],
       ["punctuation.delimiter", 3, 4],
       ["string.special.path", 4, 5],
       ["punctuation.delimiter", 5, 6],
@@ -156,11 +161,9 @@ test("POSIX glob separates slash captures from adjacent stars, escapes and unmat
       ["punctuation.delimiter", 2, 3],
       ["string.escape", 3, 5],
       ["punctuation.delimiter", 5, 6],
-      ["string.special.path", 6, 7],
-      ["string.special.path", 7, 8],
+      ["string.special.path", 6, 8],
       ["punctuation.delimiter", 8, 9],
-      ["string.special.path", 9, 11],
-      ["string.special.path", 11, 12],
+      ["string.special.path", 9, 12],
       ["punctuation.delimiter", 12, 13],
       ["string.escape", 13, 15],
       ["punctuation.delimiter", 15, 16],
@@ -196,8 +199,7 @@ test("fnmatch highlights slashes as text and adjacent stars individually", () =>
       ["operator", 17, 18],
       ["string.special.path", 18, 19],
       ["punctuation.bracket", 19, 20],
-      ["string.special.path", 20, 21],
-      ["string.special.path", 21, 23],
+      ["string.special.path", 20, 23],
       ["character.special", 23, 24],
     ],
   );
@@ -230,8 +232,7 @@ test("Python glob distinguishes set delimiters, literal brackets and active wild
       ["string.special.path", 14, 15],
       ["punctuation.bracket", 15, 16],
       ["punctuation.delimiter", 16, 17],
-      ["string.special.path", 17, 18],
-      ["string.special.path", 18, 19],
+      ["string.special.path", 17, 19],
       ["character.special", 19, 20],
     ],
   );
@@ -344,7 +345,7 @@ for (const { language, source } of [
 }
 
 function byteCaptures(language, input) {
-  const result = runTreeSitter(
+  const result = runner.run(
     [
       "query",
       "--grammar-path",
@@ -392,9 +393,7 @@ test("minimatch recovery leaves an inserted list separator uncolored", () => {
     assert.ok(start < end);
 });
 
-const output = mkdtempDisposableSync(join(tmpdir(), "glob-captures-"));
-after(() => output.remove());
-const captures = join(output.path, "captures.txt");
+const captures = join(runner.directory, "captures.txt");
 const config = JSON.parse(readFileSync(".tsqueryrc.json", "utf8"));
 writeFileSync(
   captures,
@@ -411,7 +410,7 @@ for (const { name, scope } of configuration.grammars) {
   });
 
   test(`the CLI highlighter accepts the configured ${name} capture names`, () => {
-    const result = runTreeSitter(
+    const result = runner.run(
       [
         "highlight",
         "--scope",
@@ -421,7 +420,7 @@ for (const { name, scope } of configuration.grammars) {
         "--check",
         "--quiet",
       ],
-      { input: "dist/**/*.js", env: { TREE_SITTER_LIBDIR: output.path } },
+      { input: "dist/**/*.js" },
     );
     assert.ifError(result.error);
     assert.equal(result.status, 0, result.stdout + result.stderr);

@@ -286,6 +286,42 @@ for (const [name, language] of Object.entries({ picomatch, minimatch })) {
   }
 }
 
+function leafText(node) {
+  if (!node.childCount) return [node.text];
+  return node.children.flatMap(leafText);
+}
+
+for (const [name, language] of Object.entries(languages)) {
+  test(`${name} separates set members from the preceding literal`, () => {
+    const root = createParser(language).parse("abc[xyz]*").rootNode;
+    assert.equal(root.hasError, false);
+    assert.deepEqual(leafText(root), ["abc", "[", "x", "y", "z", "]", "*"]);
+  });
+}
+
+for (const [name, language] of Object.entries({
+  minimatch,
+  picomatch,
+  posix_fnmatch,
+  posix_glob,
+  py_fnmatch,
+  py_glob,
+})) {
+  test(`${name} keeps an unmatched bracket inside a contiguous literal`, () => {
+    const root = createParser(language).parse("abc[foo*").rootNode;
+    assert.equal(root.hasError, false);
+    assert.deepEqual(leafText(root), ["abc[foo", "*"]);
+  });
+}
+
+for (const [name, language] of Object.entries({ minimatch, picomatch })) {
+  test(`${name} separates an extglob operator from the opening parenthesis`, () => {
+    const root = createParser(language).parse("abc+def@(a|b)").rootNode;
+    assert.equal(root.hasError, false);
+    assert.deepEqual(leafText(root), ["abc+def", "@", "(", "a", "|", "b", ")"]);
+  });
+}
+
 test("minimatch metadata requires children of components, alternatives and sets", () => {
   const nonempty = minimatchTypes
     .filter(({ children }) => children?.required)

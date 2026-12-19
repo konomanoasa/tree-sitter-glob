@@ -13,7 +13,7 @@
 
 [
   (negation)
-  (extglob_open)
+  (extglob_operator)
   (set_negation)
 ] @operator
 
@@ -52,6 +52,8 @@
       "("
       ")"
     ] @punctuation.bracket)
+  (extglob_open
+    "(" @punctuation.bracket)
   (extglob
     ")" @punctuation.bracket)
 ]

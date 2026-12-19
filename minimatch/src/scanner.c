@@ -299,7 +299,7 @@ static enum Token group(Preview *preview, enum Scope scope) {
       ++depth;
       ++i;
     } else if (c == ')' && --depth == 0) {
-      return EXTGLOB_OPEN;
+      return EXTGLOB_OPERATOR;
     }
   }
   return crosses && crossing_close(preview, i, scope) ? EXTGLOB_PREFIX
@@ -426,10 +426,14 @@ static bool scan(Preview *preview, TSLexer *lexer, const bool *valid) {
   if (ext_operator(c)) {
     advance(lexer);
     if (lexer->lookahead == '(') {
-      advance(lexer);
       lexer->mark_end(lexer);
+      advance(lexer);
       bool nested = !valid[EXTGLOB_PREFIX];
-      return emit(lexer, valid, nested ? EXTGLOB_OPEN : group(preview, scope));
+      return emit(
+        lexer,
+        valid,
+        nested ? EXTGLOB_OPERATOR : group(preview, scope)
+      );
     }
     if (c == '*' && lexer->lookahead == '*' && valid[GLOBSTAR]) {
       advance(lexer);
@@ -437,6 +441,14 @@ static bool scan(Preview *preview, TSLexer *lexer, const bool *valid) {
         return emit(lexer, valid, GLOBSTAR);
     }
     if (c == '*' || c == '?') return false;
+    return emit(lexer, valid, LITERAL);
+  }
+  if (
+    (c == '}' && scope == PATTERN) ||
+    (c == ',' && scope != ARM) ||
+    ((c == '|' || c == ')') && valid[EXTGLOB_PREFIX])
+  ) {
+    advance(lexer);
     return emit(lexer, valid, LITERAL);
   }
   if (!ordinary(c)) return false;

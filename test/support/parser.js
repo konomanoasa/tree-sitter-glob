@@ -1,20 +1,18 @@
 import assert from "node:assert/strict";
-import { mkdtempDisposableSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { after } from "node:test";
 import { minimatch } from "@konomanoasa/tree-sitter-glob";
 import Parser from "tree-sitter";
-import { buildParser, runTreeSitter } from "../../scripts/tree-sitter.js";
+import { buildParser, createTreeSitter } from "../../scripts/tree-sitter.js";
 
-const scratch = mkdtempDisposableSync(join(tmpdir(), "glob-parsers-"));
-after(() => scratch.remove());
+const runner = createTreeSitter();
+after(() => runner.close());
+
 const libraries = new Map();
 
 export function parseUtf8(grammar, input, hasError, edits = []) {
   if (!libraries.has(grammar.name))
-    libraries.set(grammar.name, buildParser(grammar, scratch.path));
-  const result = runTreeSitter(
+    libraries.set(grammar.name, buildParser(runner, grammar));
+  const result = runner.run(
     [
       "parse",
       "--lib-path",

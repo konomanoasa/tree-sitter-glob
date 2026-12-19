@@ -454,6 +454,46 @@
     }
   },
   {
+    "type": "extglob_open",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "extglob_operator",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "extglob_prefix",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "integer",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "digits",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "literal",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "literal_braces",
     "named": true,
     "fields": {},
@@ -540,7 +580,15 @@
     }
   },
   {
+    "type": "(",
+    "named": false
+  },
+  {
     "type": ")",
+    "named": false
+  },
+  {
+    "type": "-",
     "named": false
   },
   {
@@ -576,15 +624,15 @@
     "named": true
   },
   {
+    "type": "digits",
+    "named": true
+  },
+  {
     "type": "escape",
     "named": true
   },
   {
-    "type": "extglob_open",
-    "named": true
-  },
-  {
-    "type": "extglob_prefix",
+    "type": "extglob_operator",
     "named": true
   },
   {
@@ -592,15 +640,7 @@
     "named": true
   },
   {
-    "type": "integer",
-    "named": true
-  },
-  {
     "type": "letter",
-    "named": true
-  },
-  {
-    "type": "literal",
     "named": true
   },
   {

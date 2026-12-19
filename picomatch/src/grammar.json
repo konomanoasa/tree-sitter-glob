@@ -133,6 +133,52 @@
         }
       ]
     },
+    "group_literal": {
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "REPEAT1",
+        "content": {
+          "type": "SYMBOL",
+          "name": "_group_literal"
+        }
+      }
+    },
+    "brace_literal": {
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "REPEAT1",
+        "content": {
+          "type": "SYMBOL",
+          "name": "_brace_literal"
+        }
+      }
+    },
+    "literal": {
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "REPEAT1",
+        "content": {
+          "type": "SYMBOL",
+          "name": "_literal"
+        }
+      }
+    },
+    "extglob_open": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "extglob_operator"
+        },
+        {
+          "type": "STRING",
+          "value": "("
+        }
+      ]
+    },
     "path_separator": {
       "type": "STRING",
       "value": "/"
@@ -350,7 +396,7 @@
                 "type": "ALIAS",
                 "content": {
                   "type": "SYMBOL",
-                  "name": "_brace_literal"
+                  "name": "brace_literal"
                 },
                 "named": true,
                 "value": "literal"
@@ -665,7 +711,7 @@
                 "type": "ALIAS",
                 "content": {
                   "type": "SYMBOL",
-                  "name": "_group_literal"
+                  "name": "group_literal"
                 },
                 "named": true,
                 "value": "literal"
@@ -882,7 +928,7 @@
     },
     {
       "type": "SYMBOL",
-      "name": "literal"
+      "name": "_literal"
     },
     {
       "type": "SYMBOL",
@@ -914,7 +960,7 @@
     },
     {
       "type": "SYMBOL",
-      "name": "extglob_open"
+      "name": "extglob_operator"
     },
     {
       "type": "SYMBOL",

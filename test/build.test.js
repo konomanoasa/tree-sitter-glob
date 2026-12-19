@@ -51,6 +51,30 @@ test("npm metadata matches the grammars, lockfile and license", {
   );
 });
 
+test("Grammar names, scopes, paths and file types match the supported languages", () => {
+  assert.deepEqual(
+    configuration.grammars.map(
+      ({ name, scope, path, "file-types": fileTypes }) => [
+        name,
+        scope,
+        path,
+        fileTypes,
+      ],
+    ),
+    [
+      ["minimatch", "source.minimatch", "minimatch", undefined],
+      ["pep639_glob", "source.pep639_glob", "pep639_glob", undefined],
+      ["picomatch", "source.picomatch", "picomatch", undefined],
+      ["posix_fnmatch", "source.posix_fnmatch", "posix_fnmatch", undefined],
+      ["posix_glob", "source.posix_glob", "posix_glob", undefined],
+      ["py_fnmatch", "source.py_fnmatch", "py_fnmatch", undefined],
+      ["py_glob", "source.py_glob", "py_glob", undefined],
+      ["rs_glob", "source.rs_glob", "rs_glob", undefined],
+      ["rs_globset", "source.rs_globset", "rs_globset", undefined],
+    ],
+  );
+});
+
 test("each dialect declares its injection name, query and shared dependencies", () => {
   const { grammars } = configuration;
   const posix = ["common/posix/grammar.js", "common/posix/scanner.h"];
@@ -77,8 +101,6 @@ test("each dialect declares its injection name, query and shared dependencies", 
     names,
   );
   for (const grammar of grammars) {
-    assert.equal(grammar.path, grammar.name);
-    assert.equal(grammar.scope, `source.${grammar.name}`);
     assert.equal(grammar.highlights, `${grammar.path}/queries/highlights.scm`);
     assert.deepEqual(
       grammar["external-files"],

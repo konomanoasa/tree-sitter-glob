@@ -19,7 +19,11 @@
 (brace_sequence
   [
     (letter) @string.special.path
-    (integer) @number
+    (integer
+      [
+        "-"
+        (digits)
+      ] @number)
     ".." @operator
   ])
 
@@ -33,7 +37,7 @@
   (negation)
   (set_negation)
   (range_operator)
-  (extglob_open)
+  (extglob_operator)
 ] @operator
 
 (extglob
@@ -65,6 +69,8 @@
       "{"
       "}"
     ] @punctuation.bracket)
+  (extglob_open
+    "(" @punctuation.bracket)
   (extglob
     ")" @punctuation.bracket)
 ]

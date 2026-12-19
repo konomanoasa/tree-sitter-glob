@@ -185,6 +185,11 @@
     }
   },
   {
+    "type": "literal",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "pattern",
     "named": true,
     "root": true,
@@ -234,10 +239,6 @@
   },
   {
     "type": "escape",
-    "named": true
-  },
-  {
-    "type": "literal",
     "named": true
   },
   {

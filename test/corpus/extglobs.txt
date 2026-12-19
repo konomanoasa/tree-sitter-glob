@@ -8,12 +8,14 @@ Extglob alternatives can contain extglobs
 (pattern
   (component
     (extglob
-      opening: (extglob_open)
+      opening: (extglob_open
+        (extglob_operator))
       alternative: (extglob_alternative
         (literal))
       alternative: (extglob_alternative
         (extglob
-          opening: (extglob_open)
+          opening: (extglob_open
+            (extglob_operator))
           alternative: (extglob_alternative
             (literal))
           alternative: (extglob_alternative
@@ -29,7 +31,8 @@ Empty alternatives retain their delimiters
 (pattern
   (component
     (extglob
-      opening: (extglob_open)
+      opening: (extglob_open
+        (extglob_operator))
       alternative: (extglob_alternative
         (literal)))))
 
@@ -44,8 +47,6 @@ a?(b*
 (pattern
   (component
     (literal)
-    (literal)
-    (literal)
     (wildcard)))
 
 ==================
@@ -57,13 +58,9 @@ A path separator terminates the search for an extglob close
 
 (pattern
   (component
-    (literal)
-    (literal)
-    (literal)
     (literal))
   (path_separator)
   (component
-    (literal)
     (literal))
   (path_separator)
   (component
@@ -81,7 +78,8 @@ a**(x)
     (literal)
     (wildcard)
     (extglob
-      opening: (extglob_open)
+      opening: (extglob_open
+        (extglob_operator))
       alternative: (extglob_alternative
         (literal)))))
 
@@ -95,7 +93,8 @@ A set shields extglob separators and closers
 (pattern
   (component
     (extglob
-      opening: (extglob_open)
+      opening: (extglob_open
+        (extglob_operator))
       alternative: (extglob_alternative
         (bracket_expression
           opening: (set_open)
@@ -117,7 +116,8 @@ a/!(x|y)
   (path_separator)
   (component
     (extglob
-      opening: (extglob_open)
+      opening: (extglob_open
+        (extglob_operator))
       alternative: (extglob_alternative
         (literal))
       alternative: (extglob_alternative
@@ -143,7 +143,8 @@ Set members, nested groups and other path components cannot close the outer extg
       alternative: (brace_alternative
         (component
           (extglob
-            opening: (extglob_open)
+            opening: (extglob_open
+              (extglob_operator))
             alternative: (extglob_alternative
               (literal)))))
       (brace_separator)
@@ -181,7 +182,6 @@ A nested alternative can close the prefix after a sibling path ends
             (brace_separator)
             alternative: (brace_alternative
               (component
-                (literal)
                 (literal)))))))))
 
 ==================
@@ -195,7 +195,8 @@ Negation stops before a negative extglob
   negation: (negation)
   (component
     (extglob
-      opening: (extglob_open)
+      opening: (extglob_open
+        (extglob_operator))
       alternative: (extglob_alternative
         (component
           (literal))))))
@@ -210,7 +211,8 @@ Quoted delimiters and escapes protect a branch of an extglob
 (pattern
   (component
     (extglob
-      opening: (extglob_open)
+      opening: (extglob_open
+        (extglob_operator))
       alternative: (extglob_alternative
         (component
           (quoted
@@ -232,14 +234,16 @@ Recursive components and nested alternatives end at their own delimiters
 (pattern
   (component
     (extglob
-      opening: (extglob_open)
+      opening: (extglob_open
+        (extglob_operator))
       alternative: (extglob_alternative
         (component
           (globstar)))
       alternative: (extglob_alternative
         (component
           (extglob
-            opening: (extglob_open)
+            opening: (extglob_open
+              (extglob_operator))
             alternative: (extglob_alternative
               (component
                 (literal))
@@ -267,7 +271,8 @@ Quantified alternatives keep their source structure before matching
 (pattern
   (component
     (extglob
-      opening: (extglob_open)
+      opening: (extglob_open
+        (extglob_operator))
       alternative: (extglob_alternative
         (component
           (literal)))
@@ -285,10 +290,10 @@ An unmatched opening bracket leaves the enclosing alternatives active
 (pattern
   (component
     (extglob
-      opening: (extglob_open)
+      opening: (extglob_open
+        (extglob_operator))
       alternative: (extglob_alternative
         (component
-          (literal)
           (literal)))
       alternative: (extglob_alternative
         (component
@@ -304,10 +309,10 @@ An unmatched opening brace leaves the enclosing alternatives active
 (pattern
   (component
     (extglob
-      opening: (extglob_open)
+      opening: (extglob_open
+        (extglob_operator))
       alternative: (extglob_alternative
         (component
-          (literal)
           (literal)))
       alternative: (extglob_alternative
         (component

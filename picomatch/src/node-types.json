@@ -273,6 +273,21 @@
     }
   },
   {
+    "type": "extglob_open",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "extglob_operator",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "group",
     "named": true,
     "fields": {
@@ -326,6 +341,11 @@
         }
       ]
     }
+  },
+  {
+    "type": "literal",
+    "named": true,
+    "fields": {}
   },
   {
     "type": "literal_braces",
@@ -446,15 +466,11 @@
     "named": true
   },
   {
-    "type": "extglob_open",
+    "type": "extglob_operator",
     "named": true
   },
   {
     "type": "globstar",
-    "named": true
-  },
-  {
-    "type": "literal",
     "named": true
   },
   {

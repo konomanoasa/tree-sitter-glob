@@ -50,6 +50,17 @@
         "name": "_part"
       }
     },
+    "literal": {
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "REPEAT1",
+        "content": {
+          "type": "SYMBOL",
+          "name": "_literal"
+        }
+      }
+    },
     "_part": {
       "type": "CHOICE",
       "members": [
@@ -370,7 +381,7 @@
   "externals": [
     {
       "type": "SYMBOL",
-      "name": "literal"
+      "name": "_literal"
     },
     {
       "type": "SYMBOL",

@@ -8,7 +8,7 @@ function range($, start) {
 
 export function patternTokens($) {
   return [
-    $.literal,
+    $._literal,
     $.set_open,
     $._unmatched_open,
     $.set_negation,
@@ -18,6 +18,16 @@ export function patternTokens($) {
 }
 
 export const patternRules = {
+  _literal_run: ($) => prec.right(repeat1($._literal)),
+  literal: ($) => prec.right($._literal_run),
+  _unmatched_literal: ($) =>
+    prec.right(
+      seq(
+        optional($._literal_run),
+        $._unmatched_open,
+        optional($._literal_run),
+      ),
+    ),
   _part: ($) => choice($._plain, $.bracket_expression),
   _plain: ($) => choice($.literal, $.wildcard, $.single_character),
   wildcard: () => "*",

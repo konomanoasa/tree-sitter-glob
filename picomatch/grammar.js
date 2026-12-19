@@ -45,7 +45,7 @@ export default grammar({
   extras: () => [],
   externals: ($) => [
     $.negation,
-    $.literal,
+    $._literal,
     $._brace_literal,
     $._group_literal,
     $._quoted_text,
@@ -53,7 +53,7 @@ export default grammar({
     $.globstar,
     $._brace_open,
     $._group_open,
-    $.extglob_open,
+    $.extglob_operator,
     $.set_open,
     $.set_negation,
     $._initial_close,
@@ -68,6 +68,10 @@ export default grammar({
         optional(path($, $.component)),
       ),
     component: ($) => component($, $.literal),
+    group_literal: ($) => prec.right(repeat1($._group_literal)),
+    brace_literal: ($) => prec.right(repeat1($._brace_literal)),
+    literal: ($) => prec.right(repeat1($._literal)),
+    extglob_open: ($) => seq($.extglob_operator, "("),
     path_separator: () => "/",
     wildcard: () => "*",
     single_character: () => "?",
@@ -89,7 +93,7 @@ export default grammar({
     brace_separator: () => ",",
     brace_alternative: ($) => $._brace_path,
     _brace_path: ($) => path($, alias($._brace_component, $.component)),
-    _brace_component: ($) => component($, alias($._brace_literal, $.literal)),
+    _brace_component: ($) => component($, alias($.brace_literal, $.literal)),
     literal_braces: ($) =>
       seq(
         alias($._brace_open, $.literal),
@@ -115,7 +119,7 @@ export default grammar({
     _next_group_arm: ($) =>
       seq("|", arm(alias($.extglob_alternative, $.group_alternative))),
     extglob_alternative: ($) => path($, alias($._group_component, $.component)),
-    _group_component: ($) => component($, alias($._group_literal, $.literal)),
+    _group_component: ($) => component($, alias($.group_literal, $.literal)),
 
     bracket_expression: ($) =>
       seq(

@@ -110,9 +110,9 @@ globstar_requires_a_whole_component_after_restoring_the_scanner(void) {
   tree_sitter_pep639_glob_external_scanner_destroy(scanner);
 }
 #elif defined(TEST_PICOMATCH)
-static void nested_delimiters_leave_the_extglob_opener_at_two_bytes(void) {
+static void nested_delimiters_leave_the_extglob_operator_at_one_byte(void) {
   const bool valid[TOKEN_COUNT] = {
-    [EXTGLOB_OPEN] = true,
+    [EXTGLOB_OPERATOR] = true,
     [NEGATION] = true,
     [LITERAL] = true,
   };
@@ -121,7 +121,7 @@ static void nested_delimiters_leave_the_extglob_opener_at_two_bytes(void) {
   assert(
     tree_sitter_picomatch_external_scanner_scan(scanner, &input.lexer, valid)
   );
-  assert(input.lexer.result_symbol == EXTGLOB_OPEN && input.end == 2);
+  assert(input.lexer.result_symbol == EXTGLOB_OPERATOR && input.end == 1);
   assert(input.offset == input.length - strlen("suffix"));
   char state[TREE_SITTER_SERIALIZATION_BUFFER_SIZE];
   unsigned size =
@@ -134,7 +134,7 @@ static void nested_delimiters_leave_the_extglob_opener_at_two_bytes(void) {
   assert(
     tree_sitter_picomatch_external_scanner_scan(scanner, &input.lexer, valid)
   );
-  assert(input.lexer.result_symbol == LITERAL && input.end == 2);
+  assert(input.lexer.result_symbol == LITERAL && input.end == 1);
   tree_sitter_picomatch_external_scanner_destroy(scanner);
 }
 
@@ -498,25 +498,25 @@ static void group_previews_leave_only_the_opener_in_the_token(void) {
   memset(text + 2, 'x', BODY_LENGTH);
   text[BODY_LENGTH + 2] = ')';
   const bool valid[TOKEN_COUNT] =
-    {[EXTGLOB_OPEN] = true, [EXTGLOB_PREFIX] = true, [LITERAL] = true};
+    {[EXTGLOB_OPERATOR] = true, [EXTGLOB_PREFIX] = true, [LITERAL] = true};
   void *scanner = tree_sitter_minimatch_external_scanner_create();
   Input input = source(text);
   assert(
     tree_sitter_minimatch_external_scanner_scan(scanner, &input.lexer, valid)
   );
-  assert(input.lexer.result_symbol == EXTGLOB_OPEN && input.end == 2);
+  assert(input.lexer.result_symbol == EXTGLOB_OPERATOR && input.end == 1);
   input = source("@({[)],{x/),y)}}");
   assert(
     tree_sitter_minimatch_external_scanner_scan(scanner, &input.lexer, valid)
   );
-  assert(input.lexer.result_symbol == EXTGLOB_PREFIX && input.end == 2);
+  assert(input.lexer.result_symbol == EXTGLOB_PREFIX && input.end == 1);
   char state[TREE_SITTER_SERIALIZATION_BUFFER_SIZE];
   assert(tree_sitter_minimatch_external_scanner_serialize(scanner, state) == 0);
   input = source("@(x");
   assert(
     tree_sitter_minimatch_external_scanner_scan(scanner, &input.lexer, valid)
   );
-  assert(input.lexer.result_symbol == LITERAL && input.end == 2);
+  assert(input.lexer.result_symbol == LITERAL && input.end == 1);
   tree_sitter_minimatch_external_scanner_destroy(scanner);
 }
 
@@ -549,7 +549,7 @@ int main(void) {
 #if defined(TEST_PEP639_GLOB)
   globstar_requires_a_whole_component_after_restoring_the_scanner();
 #elif defined(TEST_PICOMATCH)
-  nested_delimiters_leave_the_extglob_opener_at_two_bytes();
+  nested_delimiters_leave_the_extglob_operator_at_one_byte();
   restored_scanner_checks_openers_beside_an_unclosed_one();
 #ifdef TREE_SITTER_REUSE_ALLOCATOR
   failed_allocations_leave_the_scanner_usable();

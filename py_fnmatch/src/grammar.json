@@ -22,7 +22,7 @@
                   "type": "ALIAS",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_unmatched_open"
+                    "name": "_unmatched_literal"
                   },
                   "named": true,
                   "value": "literal"
@@ -42,6 +42,62 @@
           ]
         }
       ]
+    },
+    "_literal_run": {
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "REPEAT1",
+        "content": {
+          "type": "SYMBOL",
+          "name": "_literal"
+        }
+      }
+    },
+    "literal": {
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "SYMBOL",
+        "name": "_literal_run"
+      }
+    },
+    "_unmatched_literal": {
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_literal_run"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          },
+          {
+            "type": "SYMBOL",
+            "name": "_unmatched_open"
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_literal_run"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          }
+        ]
+      }
     },
     "_part": {
       "type": "CHOICE",
@@ -235,7 +291,7 @@
   "externals": [
     {
       "type": "SYMBOL",
-      "name": "literal"
+      "name": "_literal"
     },
     {
       "type": "SYMBOL",

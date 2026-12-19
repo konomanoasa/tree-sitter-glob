@@ -140,8 +140,7 @@ Inside a brace alternative the literal brace pair owns the closing bracket
 0:0 - 0:1         "{"
 0:1 - 0:6         alternative: brace_alternative
 0:1 - 0:6           component
-0:1 - 0:2             literal `[`
-0:2 - 0:3             literal `a`
+0:1 - 0:3             literal `[a`
 0:3 - 0:6             literal_braces
 0:3 - 0:4               literal `{`
 0:4 - 0:5               component
@@ -163,9 +162,12 @@ Signed endpoints and step retain their spelling
 (pattern
   (component
     (brace_sequence
-      start: (integer)
-      end: (integer)
-      step: (integer))))
+      start: (integer
+        (digits))
+      end: (integer
+        (digits))
+      step: (integer
+        (digits)))))
 
 ==================
 Letter ranges retain both endpoints
@@ -189,8 +191,6 @@ Mixed endpoints are ordinary text
 
 (pattern
   (component
-    (literal)
-    (literal)
     (literal)))
 
 ==================
@@ -203,12 +203,7 @@ A comma after a closed literal brace pair does not form a list
 
 0:0 - 0:6   pattern
 0:0 - 0:6     component
-0:0 - 0:1       literal `{`
-0:1 - 0:2       literal `a`
-0:2 - 0:3       literal `}`
-0:3 - 0:4       literal `,`
-0:4 - 0:5       literal `b`
-0:5 - 0:6       literal `}`
+0:0 - 0:6       literal `{a},b}`
 
 ==================
 A dollar suppresses nested lists and sequences until the matching brace
@@ -220,20 +215,13 @@ ${*,\}{b,?}{1..3}}{d,e}
 
 0:0  - 0:23   pattern
 0:0  - 0:23     component
-0:0  - 0:1        literal `$`
-0:1  - 0:2        literal `{`
+0:0  - 0:2        literal `${`
 0:2  - 0:3        wildcard `*`
 0:3  - 0:4        literal `,`
 0:4  - 0:6        escape `\\}`
-0:6  - 0:7        literal `{`
-0:7  - 0:8        literal `b`
-0:8  - 0:9        literal `,`
+0:6  - 0:9        literal `{b,`
 0:9  - 0:10       single_character `?`
-0:10 - 0:11       literal `}`
-0:11 - 0:12       literal `{`
-0:12 - 0:16       literal `1..3`
-0:16 - 0:17       literal `}`
-0:17 - 0:18       literal `}`
+0:10 - 0:18       literal `}{1..3}}`
 0:18 - 0:23       brace_list
 0:18 - 0:19         "{"
 0:19 - 0:20         alternative: brace_alternative
@@ -256,16 +244,13 @@ Crossing extglob delimiters preserve the source alternatives
   (component
     (extglob_prefix)
     (literal)
-    (literal)
     (brace_list
       alternative: (brace_alternative
         (component
-          (literal)
           (literal)))
       (brace_separator)
       alternative: (brace_alternative
         (component
-          (literal)
           (literal))))))
 
 ==================
@@ -319,15 +304,12 @@ Slashes in literal braces split components and slashes inside choices stay in th
       alternative: (brace_alternative
         (component
           (literal)
-          (literal)
           (literal_braces
             (literal)
             (component
               (literal))
             (path_separator)
             (component
-              (literal)
-              (literal)
               (literal))
             (literal))
           (literal)))
@@ -335,7 +317,8 @@ Slashes in literal braces split components and slashes inside choices stay in th
       alternative: (brace_alternative
         (component
           (extglob
-            opening: (extglob_open)
+            opening: (extglob_open
+              (extglob_operator))
             alternative: (extglob_alternative
               (literal_braces
                 (literal)
@@ -385,7 +368,8 @@ Commas in a set or a group do not create brace alternatives
           (set_character)
           (set_character))
         (extglob
-          opening: (extglob_open)
+          opening: (extglob_open
+            (extglob_operator))
           alternative: (extglob_alternative
             (component
               (literal)))))
@@ -400,7 +384,6 @@ An unmatched brace leaves the rest of the path active
 
 (pattern
   (component
-    (literal)
     (literal))
   (path_separator)
   (component
@@ -422,7 +405,6 @@ An unmatched opening parenthesis is text in a brace list
       (brace_separator)
       alternative: (brace_alternative
         (component
-          (literal)
           (literal))))))
 
 ==================

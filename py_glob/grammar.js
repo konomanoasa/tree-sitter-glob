@@ -16,7 +16,7 @@ export default grammar({
         repeat1($._part),
         seq(
           repeat($._part),
-          alias($._unmatched_open, $.literal),
+          alias($._unmatched_literal, $.literal),
           repeat($._plain),
         ),
       ),

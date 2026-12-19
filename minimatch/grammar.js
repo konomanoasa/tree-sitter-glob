@@ -24,11 +24,8 @@ function parts($, scope, insideExtglob = false) {
     $.brace_list,
     $.brace_sequence,
     inScope($, scope, "extglob"),
-    ...(scope === "pattern" ? [alias("}", $.literal)] : [$.literal_braces]),
-    ...(scope !== "arm" ? [alias(",", $.literal)] : []),
-    ...(insideExtglob
-      ? []
-      : [$.extglob_prefix, alias(choice("|", ")"), $.literal)]),
+    ...(scope === "pattern" ? [] : [$.literal_braces]),
+    ...(insideExtglob ? [] : [$.extglob_prefix]),
   );
 }
 
@@ -93,14 +90,14 @@ export default grammar({
     $.comment_marker,
     $.comment_text,
     $.negation,
-    $.literal,
+    $._literal,
     $.escape,
     $.globstar,
     $._list_open,
     $._sequence_open,
     $.brace_separator,
-    $.extglob_prefix,
-    $.extglob_open,
+    $._extglob_prefix,
+    $.extglob_operator,
     $.set_open,
     $._arm_set_open,
     $.set_negation,
@@ -122,6 +119,8 @@ export default grammar({
       ),
     comment: ($) => seq($.comment_marker, optional($.comment_text)),
     component: ($) => choice($.globstar, repeat1(parts($, "pattern"))),
+    literal: ($) => prec.right(repeat1($._literal)),
+    extglob_open: ($) => seq($.extglob_operator, "("),
     path_separator: () => "/",
     wildcard: () => "*",
     single_character: () => "?",
@@ -159,7 +158,10 @@ export default grammar({
         optional(seq("..", field("step", $.integer))),
         field("closing", "}"),
       ),
-    integer: () => /-?[0-9]+/,
+    integer: ($) => seq(optional("-"), $.digits),
+    digits: () => /[0-9]+/,
+    extglob_prefix: ($) => seq($._extglob_prefix, $._prefix_paren),
+    _prefix_paren: () => /\(/,
     letter: () => /[a-zA-Z]/,
 
     ...Object.assign({}, ...scopes.map(scopedRules)),

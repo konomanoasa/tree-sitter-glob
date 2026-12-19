@@ -8,7 +8,7 @@ export default grammar({
     pattern: ($) =>
       seq(
         repeat($._part),
-        optional(seq(alias($._unmatched_open, $.literal), repeat($._plain))),
+        optional(seq(alias($._unmatched_literal, $.literal), repeat($._plain))),
       ),
     ...patternRules,
   },

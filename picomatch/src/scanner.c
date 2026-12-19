@@ -168,6 +168,7 @@ static bool scan_open(
   enum Token open
 ) {
   lexer->mark_end(lexer);
+  if (open == EXTGLOB_OPERATOR) advance(lexer);
   bool closed = (text != LITERAL && !*unclosed_inside) ||
     closes(lexer, open == BRACE_OPEN ? '}' : ')', unclosed_inside);
   return emit(lexer, valid, closed ? open : text);
@@ -234,10 +235,8 @@ bool tree_sitter_picomatch_external_scanner_scan(
     return emit(lexer, valid, skip_set(lexer, NULL) ? SET_OPEN : text);
   }
   if (c == '*' || c == '?' || operator_prefix(c)) {
-    if (lexer->lookahead == '(') {
-      advance(lexer);
-      return scan_open(lexer, valid, unclosed_inside, text, EXTGLOB_OPEN);
-    }
+    if (lexer->lookahead == '(')
+      return scan_open(lexer, valid, unclosed_inside, text, EXTGLOB_OPERATOR);
     if (c == '!' && valid[NEGATION]) return emit(lexer, valid, NEGATION);
     if (c == '*' && valid[GLOBSTAR] && lexer->lookahead == '*') {
       advance(lexer);

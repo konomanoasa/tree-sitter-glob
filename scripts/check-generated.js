@@ -8,9 +8,8 @@ import {
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { checkUnicode } from "./generate-unicode.js";
-import { configuration, generateParsers, root } from "./tree-sitter.js";
+import { generateParsers, grammars, packageName, root } from "./tree-sitter.js";
 
-const { grammars } = configuration;
 const generatedPaths = [
   "grammar.json",
   "node-types.json",
@@ -19,7 +18,7 @@ const generatedPaths = [
   join("tree_sitter", "alloc.h"),
   join("tree_sitter", "array.h"),
   join("tree_sitter", "parser.h"),
-].sort();
+];
 
 function listFiles(directory, prefix = "") {
   const paths = [];
@@ -109,7 +108,7 @@ function parseTableStorageBytes(parser, metrics, path) {
   );
 }
 
-function checkParser(grammar, generatedRoot) {
+function reportParserMetrics(grammar, generatedRoot) {
   const parserPath = join(generatedRoot, grammar.path, "src", "parser.c");
   const displayPath = relative(generatedRoot, parserPath);
   const parser = readFileSync(parserPath, "utf8");
@@ -146,7 +145,9 @@ function main(args) {
   }
 
   checkUnicode();
-  const generatedRoot = mkdtempSync(join(tmpdir(), "glob-generated-"));
+  const generatedRoot = mkdtempSync(
+    join(tmpdir(), `${packageName}-generated-`),
+  );
   try {
     generateParsers(generatedRoot);
 
@@ -178,7 +179,10 @@ function main(args) {
 
     const languageVersions = new Map();
     for (const grammar of grammars) {
-      languageVersions.set(grammar.name, checkParser(grammar, generatedRoot));
+      languageVersions.set(
+        grammar.name,
+        reportParserMetrics(grammar, generatedRoot),
+      );
     }
     if (new Set(languageVersions.values()).size !== 1) {
       console.error(

@@ -29,7 +29,7 @@ fn each_language_exports_its_parser_node_types_and_highlights() {
       grammar::HIGHLIGHTS_QUERY_PICOMATCH,
       "!(tmp)/**",
       "operator",
-      [("extglob_open", "!(")].as_slice(),
+      [("extglob_operator", "!")].as_slice(),
     ),
     (
       "posix_fnmatch",

@@ -42,6 +42,21 @@ function compare(actual, expected) {
   }
 }
 
+test("removing and restoring a negative endpoint sign preserves the digits", () => {
+  const parser = createParser();
+  let tree = parser.parse("{-12..34}");
+  for (const sign of ["", "-"]) {
+    replace(tree, 1, 1 - sign.length, sign);
+    const source = `{${sign}12..34}`;
+    tree = parser.parse(source, tree);
+    compare(tree.rootNode, parser.parse(source).rootNode);
+    assert.deepEqual(
+      tree.rootNode.descendantsOfType("digits").map((n) => n.text),
+      ["12", "34"],
+    );
+  }
+});
+
 test("edits reclassify an extglob, a brace list and its protected opener", () => {
   const parser = createParser();
   let source = "?(a*";
@@ -778,8 +793,8 @@ for (const {
     start: 3,
     lineStart: 2,
     pattern: "!(tmp)/**",
-    leaf: "extglob_open",
-    span: [0, 2],
+    leaf: "extglob_operator",
+    span: [0, 1],
   },
   {
     name: "Python fnmatch pattern",
@@ -885,16 +900,58 @@ for (const {
   });
 }
 
-for (const { language, open, separator, close } of [
-  { language: minimatch, open: "{", separator: ",", close: "}" },
-  { language: minimatch, open: "[{", separator: ",", close: "}]" },
-  { language: minimatch, open: "@(", separator: "|", close: ")" },
-  { language: picomatch, open: "{", separator: ",", close: "}" },
-  { language: picomatch, open: "@(", separator: "|", close: ")" },
-  { language: picomatch, open: "(", separator: "|", close: ")" },
-  { language: rs_globset, open: "{", separator: ",", close: "}" },
+for (const { name, language, open, separator, close } of [
+  {
+    name: "minimatch",
+    language: minimatch,
+    open: "{",
+    separator: ",",
+    close: "}",
+  },
+  {
+    name: "minimatch",
+    language: minimatch,
+    open: "[{",
+    separator: ",",
+    close: "}]",
+  },
+  {
+    name: "minimatch",
+    language: minimatch,
+    open: "@(",
+    separator: "|",
+    close: ")",
+  },
+  {
+    name: "picomatch",
+    language: picomatch,
+    open: "{",
+    separator: ",",
+    close: "}",
+  },
+  {
+    name: "picomatch",
+    language: picomatch,
+    open: "@(",
+    separator: "|",
+    close: ")",
+  },
+  {
+    name: "picomatch",
+    language: picomatch,
+    open: "(",
+    separator: "|",
+    close: ")",
+  },
+  {
+    name: "rs_globset",
+    language: rs_globset,
+    open: "{",
+    separator: ",",
+    close: "}",
+  },
 ]) {
-  test(`resuming and reusing ${language.name} ${open}x${separator}x${close} preserves alternative fields`, () => {
+  test(`resuming and reusing ${name} ${open}x${separator}x${close} preserves alternative fields`, () => {
     const parser = createParser(language);
     let accepted = false;
     let interrupted = false;
@@ -913,7 +970,7 @@ for (const { language, open, separator, close } of [
       const resumed = parser.parse(source);
       function checkList(tree, stage) {
         const opener = tree.rootNode.descendantForIndex(
-          open.length - 1,
+          open === "@(" ? 0 : open.length - 1,
           open.length,
         );
         const alternatives = opener.parent.childrenForFieldName("alternative");

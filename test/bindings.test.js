@@ -36,7 +36,7 @@ for (const { name, language, source, capture, expected } of [
     language: picomatch,
     source: "!(tmp)/**",
     capture: "operator",
-    expected: [["extglob_open", "!("]],
+    expected: [["extglob_operator", "!"]],
   },
   {
     name: "posix_fnmatch",

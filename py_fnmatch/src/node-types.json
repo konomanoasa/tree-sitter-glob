@@ -86,6 +86,11 @@
     }
   },
   {
+    "type": "literal",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "pattern",
     "named": true,
     "root": true,
@@ -116,10 +121,6 @@
   {
     "type": "]",
     "named": false
-  },
-  {
-    "type": "literal",
-    "named": true
   },
   {
     "type": "range_operator",
