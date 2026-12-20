@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import {
   appendFileSync,
   cpSync,
@@ -7,16 +6,17 @@ import {
   mkdirSync,
   mkdtempDisposableSync,
   readFileSync,
+  rmSync,
   symlinkSync,
-  unlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { copyGrammarFiles } from "../scripts/tree-sitter.js";
 import {
+  assertLicenses,
   configuration,
   execute,
   referencePlatform,
@@ -24,34 +24,38 @@ import {
   unpackNpmArchive,
 } from "./support/build.js";
 
-test("npm metadata matches the grammars, lockfile and license", {
+const commandTimeoutMs = 60_000;
+
+test("npm metadata matches the grammar, lockfile and license", {
   skip: !referencePlatform,
 }, () => {
-  const { metadata, bindings } = configuration;
   const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
   const lock = JSON.parse(
     readFileSync(join(root, "package-lock.json"), "utf8"),
   );
+  const { metadata } = configuration;
+  assert.equal(pkg.name, "@konomanoasa/tree-sitter-glob");
   for (const key of ["version", "description", "license"])
     assert.equal(pkg[key], metadata[key], key);
   assert.equal(pkg.repository, `git+${metadata.links.repository}.git`);
+  assert.equal(lock.packages[""].name, pkg.name);
+  assert.equal(lock.packages[""].version, pkg.version);
   assert.ok(
     readFileSync(join(root, "LICENSE"), "utf8").startsWith(
       `${pkg.license} License`,
     ),
   );
-  assert.equal(pkg.name, "@konomanoasa/tree-sitter-glob");
-  assert.equal(lock.packages[""].name, pkg.name);
-  assert.equal(lock.packages[""].version, pkg.version);
-  assert.deepEqual(
-    Object.keys(bindings)
-      .filter((name) => bindings[name])
-      .sort(),
-    ["node", "python", "rust"],
-  );
+  assert.deepEqual(configuration.bindings, {
+    c: false,
+    go: false,
+    node: true,
+    python: true,
+    rust: true,
+    swift: false,
+  });
 });
 
-test("Grammar names, scopes, paths and file types match the supported languages", () => {
+test("grammar names, scopes, paths and file types match the supported languages", () => {
   assert.deepEqual(
     configuration.grammars.map(
       ({ name, scope, path, "file-types": fileTypes }) => [
@@ -119,82 +123,178 @@ function checkGenerated(directory, expectedStatus) {
   ).stderr;
 }
 
-test("generation reports stale and missing files for every grammar without rewriting them", {
+test("generation reports stale and missing files without rewriting them", {
   skip: !referencePlatform,
 }, () => {
   const cache = join(root, "node_modules", ".cache");
   mkdirSync(cache, { recursive: true });
-  using scratch = mkdtempDisposableSync(join(cache, "glob-generated-check-"));
-  copyGrammarFiles(scratch.path, "scripts");
+  using scratch = mkdtempDisposableSync(join(cache, "generated-check-"));
+  const directory = scratch.path;
+  copyGrammarFiles(directory, "scripts");
 
-  checkGenerated(scratch.path, 0);
-  const unicode = join(scratch.path, "unicode/properties.json");
+  checkGenerated(directory, 0);
+  const unicode = join(directory, "unicode/properties.json");
   const original = readFileSync(unicode, "utf8");
   appendFileSync(unicode, "\n");
   assert.match(
-    checkGenerated(scratch.path, 1),
+    checkGenerated(directory, 1),
     /unicode\/properties\.json is stale/,
   );
   assert.equal(readFileSync(unicode, "utf8"), `${original}\n`);
   writeFileSync(unicode, original);
 
-  for (const { path } of configuration.grammars) {
-    appendFileSync(join(scratch.path, path, "src/tokens.h"), "\n");
-    unlinkSync(join(scratch.path, path, "src/parser.c"));
-  }
-  const diagnostic = checkGenerated(scratch.path, 1);
-  for (const { path } of configuration.grammars) {
-    const tokens = join(path, "src", "tokens.h");
-    const parser = join(path, "src", "parser.c");
-    assert.ok(diagnostic.includes(tokens), diagnostic);
-    assert.ok(diagnostic.includes(parser), diagnostic);
+  const staleFiles = configuration.grammars.flatMap(({ path }) =>
+    ["node-types.json", "tokens.h"].map((file) => join(path, "src", file)),
+  );
+  const missingFiles = configuration.grammars.map(({ path }) =>
+    join(path, "src", "parser.c"),
+  );
+  for (const file of staleFiles) appendFileSync(join(directory, file), "\n");
+  for (const file of missingFiles) rmSync(join(directory, file));
+
+  const diagnostic = checkGenerated(directory, 1);
+  for (const file of staleFiles) {
+    assert.ok(diagnostic.includes(file), diagnostic);
     assert.equal(
-      readFileSync(join(scratch.path, tokens), "utf8"),
-      `${readFileSync(join(root, tokens), "utf8")}\n`,
+      readFileSync(join(directory, file), "utf8"),
+      `${readFileSync(join(root, file), "utf8")}\n`,
     );
-    assert.equal(existsSync(join(scratch.path, parser)), false);
+  }
+  for (const file of missingFiles) {
+    assert.ok(diagnostic.includes(file), diagnostic);
+    assert.equal(existsSync(join(directory, file)), false);
   }
 });
 
-test("the npm archive reproduces all generated files for every grammar", {
-  skip: !referencePlatform,
-}, () => {
-  using scratch = mkdtempDisposableSync(join(tmpdir(), "glob-archive-"));
-  const source = unpackNpmArchive(scratch.path);
-  const modules = join(scratch.path, "node_modules");
-  mkdirSync(modules);
-  symlinkSync(
-    join(root, "node_modules", "@unicode"),
-    join(modules, "@unicode"),
-    "junction",
-  );
-  symlinkSync(
-    dirname(fileURLToPath(import.meta.resolve("tree-sitter-cli/package.json"))),
-    join(modules, "tree-sitter-cli"),
-    "junction",
-  );
-  const check = join("scripts", "check-generated.js");
-  cpSync(join(root, check), join(source, check));
-  checkGenerated(source, 0);
-});
+for (const fixture of [
+  {
+    name: "successful CLI output",
+    status: 0,
+    stdout: "0 test_language corpus tests failed fuzzing\n",
+    stderr: "",
+    expectedStatus: 0,
+  },
+  {
+    name: "failed fuzz case with successful CLI exit status",
+    status: 0,
+    stdout: "1 test_language corpus tests failed fuzzing\n",
+    stderr: "",
+    expectedStatus: 1,
+  },
+  {
+    name: "failed CLI exit status",
+    status: 1,
+    stdout: "",
+    stderr: "fuzz command failed\n",
+    expectedStatus: 1,
+  },
+  {
+    name: "signal termination retains its cause",
+    status: null,
+    signal: "SIGTERM",
+    stdout: "fuzz progress\n",
+    stderr: "",
+    expectedStatus: 1,
+    expectedDiagnostic: "Tree-sitter CLI terminated by SIGTERM.\n",
+  },
+  {
+    name: "timeout retains the captured output",
+    status: null,
+    signal: "SIGKILL",
+    error: { code: "ETIMEDOUT", message: "spawnSync tree-sitter ETIMEDOUT" },
+    stdout: "fuzz progress\n",
+    stderr: "fuzz log\n",
+    expectedStatus: 1,
+    expectedDiagnostic: "spawnSync tree-sitter ETIMEDOUT\n",
+  },
+]) {
+  test(`fuzz-all: ${fixture.name}`, () => {
+    using scratch = mkdtempDisposableSync(
+      join(tmpdir(), "tree-sitter-fuzz-exit-#-"),
+    );
+    const preload = join(scratch.path, "cli.mjs");
+    writeFileSync(
+      preload,
+      `
+import childProcess from "node:child_process";
+import { syncBuiltinESMExports } from "node:module";
+const fixture = ${JSON.stringify(fixture)};
+if (fixture.error) {
+  fixture.error = Object.assign(new Error(fixture.error.message), fixture.error);
+}
+childProcess.spawnSync = (_command, arguments_) => {
+  if (arguments_.includes("build")) return { status: 0, stdout: "", stderr: "" };
+  if (arguments_.includes("fuzz")) return fixture;
+  throw new Error("unexpected CLI invocation");
+};
+syncBuiltinESMExports();
+`,
+    );
 
-test("fuzz-all reports a mismatched corpus expectation", () => {
-  using scratch = mkdtempDisposableSync(join(tmpdir(), "glob-fuzz-test-"));
+    const result = execute(
+      process.execPath,
+      [
+        "--import",
+        pathToFileURL(preload).href,
+        "scripts/tree-sitter.js",
+        "fuzz-all",
+      ],
+      root,
+      fixture.expectedStatus,
+      commandTimeoutMs,
+    );
+    assert.equal(
+      result.stdout,
+      fixture.stdout.repeat(
+        fixture.expectedStatus === 0 ? configuration.grammars.length : 1,
+      ),
+    );
+    assert.equal(
+      result.stderr,
+      fixture.stderr + (fixture.expectedDiagnostic ?? ""),
+    );
+  });
+}
+
+test("fuzz-all fails when a corpus tree differs from its expectation", () => {
+  using scratch = mkdtempDisposableSync(join(tmpdir(), "tree-sitter-fuzz-"));
   const corpus = join(scratch.path, "test", "corpus");
   mkdirSync(corpus, { recursive: true });
   writeFileSync(
     join(corpus, "patterns.txt"),
     "==================\nA wildcard is incorrectly expected to be a literal\n:language(minimatch)\n==================\n*\n---\n\n(pattern (component (literal)))\n",
   );
-  const result = spawnSync(
+  const result = execute(
     process.execPath,
     [join(root, "scripts/tree-sitter.js"), "fuzz-all", "--iterations", "0"],
-    { cwd: scratch.path, encoding: "utf8" },
+    scratch.path,
+    1,
   );
-  assert.ifError(result.error);
   assert.match(
     result.stdout + result.stderr,
     /1 minimatch corpus tests failed fuzzing/,
   );
-  assert.equal(result.status, 1);
+});
+
+test("npm archives reproduce all generated files for every grammar", () => {
+  using scratch = mkdtempDisposableSync(join(tmpdir(), "grammar-dist-"));
+  const directory = scratch.path;
+  const source = unpackNpmArchive(directory);
+  assertLicenses(source);
+
+  const modules = join(directory, "node_modules");
+  mkdirSync(modules);
+  symlinkSync(
+    dirname(fileURLToPath(import.meta.resolve("tree-sitter-cli/package.json"))),
+    join(modules, "tree-sitter-cli"),
+    "junction",
+  );
+  symlinkSync(
+    join(root, "node_modules", "@unicode"),
+    join(modules, "@unicode"),
+    "junction",
+  );
+  const check = join("scripts", "check-generated.js");
+  cpSync(join(root, check), join(source, check));
+  checkGenerated(source, 0);
 });

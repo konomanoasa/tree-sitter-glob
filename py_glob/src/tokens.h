@@ -11,7 +11,7 @@ enum Token {
   RANGE_OPERATOR,
   GLOBSTAR,
   ERROR_SENTINEL,
-  TOKEN_COUNT
+  TOKEN_COUNT,
 };
 
 #endif

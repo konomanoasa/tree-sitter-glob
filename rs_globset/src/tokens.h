@@ -14,7 +14,7 @@ enum Token {
   RANGE_CHARACTER,
   RANGE_ESCAPE,
   ERROR_SENTINEL,
-  TOKEN_COUNT
+  TOKEN_COUNT,
 };
 
 #endif

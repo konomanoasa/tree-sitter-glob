@@ -23,7 +23,7 @@ enum Token {
   CLASS_OPEN,
   BALANCED_OPEN,
   ERROR_SENTINEL,
-  TOKEN_COUNT
+  TOKEN_COUNT,
 };
 
 #endif

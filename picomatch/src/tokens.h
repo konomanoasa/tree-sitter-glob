@@ -19,7 +19,7 @@ enum Token {
   SET_CHARACTER,
   RANGE_OPERATOR,
   ERROR_SENTINEL,
-  TOKEN_COUNT
+  TOKEN_COUNT,
 };
 
 #endif

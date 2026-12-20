@@ -1,7 +1,7 @@
 [project]
 name = "konomanoasa-tree-sitter-glob"
 version = "0.2.0"
-description = "Tree-sitter grammars for glob patterns."
+description = "Tree-sitter grammars for glob."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE", "LICENSE-UNICODE"]

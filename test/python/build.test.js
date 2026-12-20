@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { scannerHeaders } from "../../scripts/tree-sitter.js";
 import {
+  assertLicenses,
   assertMetadata,
   configuration,
   execute,
@@ -14,6 +15,8 @@ import {
   run,
   unpackNpmArchive,
 } from "../support/build.js";
+
+const distributionName = `konomanoasa-${packageName}`;
 
 test("Python distribution metadata matches the configured grammar", {
   skip: !referencePlatform,
@@ -27,7 +30,7 @@ test("Python distribution metadata matches the configured grammar", {
       "import json, tomllib; print(json.dumps(tomllib.load(open('pyproject.toml', 'rb'))['project']))",
     ]),
   );
-  assert.equal(project.name, `konomanoasa-${packageName}`);
+  assert.equal(project.name, distributionName);
   assertMetadata(
     project.version,
     project.description,
@@ -116,7 +119,7 @@ test("sdist, wheel and npm archives install the public Python binding in isolate
       );
       assert.match(result.stderr, /^Ran [1-9][0-9]* tests? in /m);
       assert.match(result.stderr, /^OK$/m);
-      run(
+      const licenses = run(
         executable,
         [
           "-I",
@@ -124,13 +127,16 @@ test("sdist, wheel and npm archives install the public Python binding in isolate
           [
             "from importlib.metadata import distribution",
             "from importlib.resources import files",
+            "from sys import argv",
             "assert not files('tree_sitter_glob').joinpath('binding.c').is_file()",
-            `dist = distribution('konomanoasa-${packageName}')`,
-            "assert 'UNICODE LICENSE V3' in dist.read_text('licenses/LICENSE-UNICODE')",
+            "dist = distribution(argv[1])",
+            "print(next(p.locate().parent for p in dist.files if p.parts[-2:] == ('licenses', 'LICENSE')))",
           ].join("\n"),
+          distributionName,
         ],
         directory,
       );
+      assertLicenses(licenses.trim());
     }
   } finally {
     rmSync(directory, { recursive: true, force: true });

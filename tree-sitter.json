@@ -116,7 +116,7 @@
   ],
   "metadata": {
     "version": "0.2.0",
-    "description": "Tree-sitter grammars for glob patterns.",
+    "description": "Tree-sitter grammars for glob.",
     "license": "MIT",
     "links": {
       "repository": "https://github.com/konomanoasa/tree-sitter-glob"
