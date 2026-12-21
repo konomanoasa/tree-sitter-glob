@@ -183,14 +183,6 @@
       "type": "STRING",
       "value": "/"
     },
-    "wildcard": {
-      "type": "STRING",
-      "value": "*"
-    },
-    "single_character": {
-      "type": "STRING",
-      "value": "?"
-    },
     "quoted": {
       "type": "SEQ",
       "members": [
@@ -949,6 +941,14 @@
     {
       "type": "SYMBOL",
       "name": "globstar"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "wildcard"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "single_character"
     },
     {
       "type": "SYMBOL",

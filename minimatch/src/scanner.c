@@ -306,22 +306,22 @@ static enum Token group(Preview *preview, enum Scope scope) {
                                                       : LITERAL;
 }
 
-static bool ordinary(int32_t c) {
+static bool text(int32_t c, enum Scope scope, bool nested) {
   switch (c) {
+    case '}':
+      return scope == PATTERN;
+    case ',':
+      return scope != ARM;
+    case '|':
+    case ')':
+      return !nested;
     case '/':
     case '*':
     case '?':
-    case '+':
-    case '@':
-    case '!':
     case '{':
-    case '}':
-    case ',':
     case '[':
     case '\\':
     case '$':
-    case '|':
-    case ')':
       return false;
     default:
       return c >= 0;
@@ -423,12 +423,12 @@ static bool scan(Preview *preview, TSLexer *lexer, const bool *valid) {
     if (!close_set(preview, &end, scope)) return emit(lexer, valid, LITERAL);
     return emit(lexer, valid, scope == ARM ? ARM_SET_OPEN : SET_OPEN);
   }
+  bool nested = !valid[EXTGLOB_PREFIX];
   if (ext_operator(c)) {
     advance(lexer);
+    lexer->mark_end(lexer);
     if (lexer->lookahead == '(') {
-      lexer->mark_end(lexer);
       advance(lexer);
-      bool nested = !valid[EXTGLOB_PREFIX];
       return emit(
         lexer,
         valid,
@@ -437,24 +437,23 @@ static bool scan(Preview *preview, TSLexer *lexer, const bool *valid) {
     }
     if (c == '*' && lexer->lookahead == '*' && valid[GLOBSTAR]) {
       advance(lexer);
-      if (lexer->lookahead == '/' || lexer->eof(lexer))
+      if (lexer->lookahead == '/' || lexer->eof(lexer)) {
+        lexer->mark_end(lexer);
         return emit(lexer, valid, GLOBSTAR);
+      }
     }
-    if (c == '*' || c == '?') return false;
-    return emit(lexer, valid, LITERAL);
+    if (c == '*') return emit(lexer, valid, WILDCARD);
+    if (c == '?') return emit(lexer, valid, SINGLE_CHARACTER);
+  } else if (!text(c, scope, nested)) {
+    return false;
   }
-  if (
-    (c == '}' && scope == PATTERN) ||
-    (c == ',' && scope != ARM) ||
-    ((c == '|' || c == ')') && valid[EXTGLOB_PREFIX])
-  ) {
+  while (!lexer->eof(lexer) && text(lexer->lookahead, scope, nested)) {
+    bool prefix = ext_operator(lexer->lookahead);
+    if (prefix) lexer->mark_end(lexer);
     advance(lexer);
-    return emit(lexer, valid, LITERAL);
+    if (prefix && lexer->lookahead == '(') return emit(lexer, valid, LITERAL);
   }
-  if (!ordinary(c)) return false;
-  do {
-    advance(lexer);
-  } while (!lexer->eof(lexer) && ordinary(lexer->lookahead));
+  lexer->mark_end(lexer);
   return emit(lexer, valid, LITERAL);
 }
 

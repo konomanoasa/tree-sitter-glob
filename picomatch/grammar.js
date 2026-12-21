@@ -51,6 +51,8 @@ export default grammar({
     $._quoted_text,
     $.escape,
     $.globstar,
+    $.wildcard,
+    $.single_character,
     $._brace_open,
     $._group_open,
     $.extglob_operator,
@@ -73,8 +75,6 @@ export default grammar({
     literal: ($) => prec.right(repeat1($._literal)),
     extglob_open: ($) => seq($.extglob_operator, "("),
     path_separator: () => "/",
-    wildcard: () => "*",
-    single_character: () => "?",
     quoted: ($) =>
       seq(
         field("opening", '"'),

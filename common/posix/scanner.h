@@ -155,6 +155,18 @@ static inline bool probe_set(TSLexer *lexer, PosixScanner *state) {
   return false;
 }
 
+static inline bool literal_open(PosixScanner *state) {
+  if (state->suffix == NO_SET_CLOSE) return true;
+  if (!state->literal_opens) return false;
+  --state->literal_opens;
+  return true;
+}
+
+static inline bool text(TSLexer *lexer, PosixScanner *state) {
+  return lexer->lookahead == '[' ? literal_open(state)
+                                 : ordinary(lexer->lookahead);
+}
+
 static inline bool scan_member(TSLexer *lexer, const bool *valid) {
   int32_t c = lexer->lookahead;
   if (c == ']') return false;
@@ -200,18 +212,6 @@ scan_posix(PosixScanner *state, TSLexer *lexer, const bool *valid) {
       emit(lexer, valid, symbol ? SYMBOL_ELEMENT : EQUIVALENCE_ELEMENT);
   }
   if (valid[SET_CHARACTER]) return scan_member(lexer, valid);
-  if (lexer->lookahead == '[') {
-    advance(lexer);
-    if (state->suffix == NO_SET_CLOSE) return emit(lexer, valid, LITERAL);
-    if (state->literal_opens) {
-      --state->literal_opens;
-      return emit(lexer, valid, LITERAL);
-    }
-    lexer->mark_end(lexer);
-    if (!probe_set(lexer, state)) return emit(lexer, valid, LITERAL);
-    state->literal_opens = 0;
-    return emit(lexer, valid, SET_OPEN);
-  }
   if (lexer->lookahead == '\\') {
     advance(lexer);
     if (component_end(lexer)) return emit(lexer, valid, LITERAL);
@@ -220,10 +220,17 @@ scan_posix(PosixScanner *state, TSLexer *lexer, const bool *valid) {
     advance(lexer);
     return emit(lexer, valid, ESCAPE);
   }
-  if (!ordinary(lexer->lookahead)) return false;
+  if (!text(lexer, state)) {
+    if (lexer->lookahead != '[') return false;
+    advance(lexer);
+    lexer->mark_end(lexer);
+    if (!probe_set(lexer, state)) return emit(lexer, valid, LITERAL);
+    state->literal_opens = 0;
+    return emit(lexer, valid, SET_OPEN);
+  }
   do {
     advance(lexer);
-  } while (ordinary(lexer->lookahead));
+  } while (text(lexer, state));
   return emit(lexer, valid, LITERAL);
 }
 

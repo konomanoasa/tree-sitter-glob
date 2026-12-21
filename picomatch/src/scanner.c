@@ -239,11 +239,15 @@ bool tree_sitter_picomatch_external_scanner_scan(
       return scan_open(lexer, valid, unclosed_inside, text, EXTGLOB_OPERATOR);
     if (c == '!' && valid[NEGATION]) return emit(lexer, valid, NEGATION);
     if (c == '*' && valid[GLOBSTAR] && lexer->lookahead == '*') {
+      lexer->mark_end(lexer);
       advance(lexer);
-      if (lexer->eof(lexer) || boundary(lexer->lookahead, text))
+      if (lexer->eof(lexer) || boundary(lexer->lookahead, text)) {
+        lexer->mark_end(lexer);
         return emit(lexer, valid, GLOBSTAR);
+      }
     }
-    if (c == '*' || c == '?') return false;
+    if (c == '*') return emit(lexer, valid, WILDCARD);
+    if (c == '?') return emit(lexer, valid, SINGLE_CHARACTER);
   }
   if (c == '(')
     return scan_open(lexer, valid, unclosed_inside, text, GROUP_OPEN);

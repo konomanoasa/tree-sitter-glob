@@ -93,6 +93,8 @@ export default grammar({
     $._literal,
     $.escape,
     $.globstar,
+    $.wildcard,
+    $.single_character,
     $._list_open,
     $._sequence_open,
     $.brace_separator,
@@ -122,8 +124,6 @@ export default grammar({
     literal: ($) => prec.right(repeat1($._literal)),
     extglob_open: ($) => seq($.extglob_operator, "("),
     path_separator: () => "/",
-    wildcard: () => "*",
-    single_character: () => "?",
 
     brace_list: ($) => list($, $.brace_alternative, $._next_brace_arm),
     _next_brace_arm: ($) => seq($.brace_separator, arm($.brace_alternative)),

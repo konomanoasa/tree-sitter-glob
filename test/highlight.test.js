@@ -393,6 +393,22 @@ test("minimatch recovery leaves an inserted list separator uncolored", () => {
     assert.ok(start < end);
 });
 
+for (const language of ["minimatch", "picomatch"]) {
+  test(`${language} recovery leaves undecodable bytes before an unclosed extglob uncolored`, () => {
+    for (const operator of ["*", "?"]) {
+      const input = Buffer.concat([
+        Buffer.from("a"),
+        Buffer.of(0xff),
+        Buffer.from(`${operator}(`),
+      ]);
+      for (const { start, end } of byteCaptures(language, input)) {
+        assert.ok(start < end);
+        assert.ok(end <= 1 || start >= 2);
+      }
+    }
+  });
+}
+
 const captures = join(runner.directory, "captures.txt");
 const config = JSON.parse(readFileSync(".tsqueryrc.json", "utf8"));
 writeFileSync(
