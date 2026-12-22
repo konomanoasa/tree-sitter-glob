@@ -14,39 +14,39 @@ pub const LANGUAGE_MINIMATCH: LanguageFn =
 pub const NODE_TYPES_MINIMATCH: &str =
   include_str!("../../minimatch/src/node-types.json");
 pub const HIGHLIGHTS_QUERY_MINIMATCH: &str =
-  include_str!("../../minimatch/queries/highlights.scm");
+  include_str!("../../queries/minimatch/highlights.scm");
 
 pub const LANGUAGE_PEP639_GLOB: LanguageFn =
   unsafe { LanguageFn::from_raw(tree_sitter_pep639_glob) };
 pub const NODE_TYPES_PEP639_GLOB: &str =
   include_str!("../../pep639_glob/src/node-types.json");
 pub const HIGHLIGHTS_QUERY_PEP639_GLOB: &str =
-  include_str!("../../pep639_glob/queries/highlights.scm");
+  include_str!("../../queries/pep639_glob/highlights.scm");
 
 pub const LANGUAGE_PY_FNMATCH: LanguageFn =
   unsafe { LanguageFn::from_raw(tree_sitter_py_fnmatch) };
 pub const NODE_TYPES_PY_FNMATCH: &str =
   include_str!("../../py_fnmatch/src/node-types.json");
 pub const HIGHLIGHTS_QUERY_PY_FNMATCH: &str =
-  include_str!("../../py_fnmatch/queries/highlights.scm");
+  include_str!("../../queries/py_fnmatch/highlights.scm");
 
 pub const LANGUAGE_PY_GLOB: LanguageFn =
   unsafe { LanguageFn::from_raw(tree_sitter_py_glob) };
 pub const NODE_TYPES_PY_GLOB: &str =
   include_str!("../../py_glob/src/node-types.json");
 pub const HIGHLIGHTS_QUERY_PY_GLOB: &str =
-  include_str!("../../py_glob/queries/highlights.scm");
+  include_str!("../../queries/py_glob/highlights.scm");
 
 pub const LANGUAGE_RS_GLOB: LanguageFn =
   unsafe { LanguageFn::from_raw(tree_sitter_rs_glob) };
 pub const NODE_TYPES_RS_GLOB: &str =
   include_str!("../../rs_glob/src/node-types.json");
 pub const HIGHLIGHTS_QUERY_RS_GLOB: &str =
-  include_str!("../../rs_glob/queries/highlights.scm");
+  include_str!("../../queries/rs_glob/highlights.scm");
 
 pub const LANGUAGE_RS_GLOBSET: LanguageFn =
   unsafe { LanguageFn::from_raw(tree_sitter_rs_globset) };
 pub const NODE_TYPES_RS_GLOBSET: &str =
   include_str!("../../rs_globset/src/node-types.json");
 pub const HIGHLIGHTS_QUERY_RS_GLOBSET: &str =
-  include_str!("../../rs_globset/queries/highlights.scm");
+  include_str!("../../queries/rs_globset/highlights.scm");

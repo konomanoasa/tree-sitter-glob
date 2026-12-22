@@ -7,7 +7,7 @@ final class TreeSitterGlobTests: XCTestCase {
   func testMinimatchHighlightsCharacterSpecial() throws {
     try checkHighlights(
       Language(language: tree_sitter_minimatch()), source: "dist/**/*.js",
-      resources: "TreeSitterMinimatchParser", capture: "character.special",
+      grammar: "minimatch", capture: "character.special",
       ranges: [
         NSRange(location: 5, length: 2), NSRange(location: 8, length: 1),
       ])
@@ -16,14 +16,14 @@ final class TreeSitterGlobTests: XCTestCase {
   func testPep639GlobHighlightsCharacterSpecial() throws {
     try checkHighlights(
       Language(language: tree_sitter_pep639_glob()), source: "LICENSE*",
-      resources: "TreeSitterPep639GlobParser", capture: "character.special",
+      grammar: "pep639_glob", capture: "character.special",
       ranges: [NSRange(location: 7, length: 1)])
   }
 
   func testPyFnmatchHighlightsStringSpecialPath() throws {
     try checkHighlights(
       Language(language: tree_sitter_py_fnmatch()), source: "src/[/]",
-      resources: "TreeSitterPyFnmatchParser", capture: "string.special.path",
+      grammar: "py_fnmatch", capture: "string.special.path",
       ranges: [
         NSRange(location: 0, length: 4), NSRange(location: 5, length: 1),
       ])
@@ -32,7 +32,7 @@ final class TreeSitterGlobTests: XCTestCase {
   func testPyGlobHighlightsOperator() throws {
     try checkHighlights(
       Language(language: tree_sitter_py_glob()), source: "../**/[!0-9].py",
-      resources: "TreeSitterPyGlobParser", capture: "operator",
+      grammar: "py_glob", capture: "operator",
       ranges: [
         NSRange(location: 7, length: 1), NSRange(location: 9, length: 1),
       ])
@@ -41,7 +41,7 @@ final class TreeSitterGlobTests: XCTestCase {
   func testRsGlobHighlightsStringSpecialPath() throws {
     try checkHighlights(
       Language(language: tree_sitter_rs_glob()), source: "crates/[?]",
-      resources: "TreeSitterRsGlobParser", capture: "string.special.path",
+      grammar: "rs_glob", capture: "string.special.path",
       ranges: [
         NSRange(location: 0, length: 6), NSRange(location: 8, length: 1),
       ])
@@ -50,12 +50,12 @@ final class TreeSitterGlobTests: XCTestCase {
   func testRsGlobsetHighlightsPunctuationDelimiter() throws {
     try checkHighlights(
       Language(language: tree_sitter_rs_globset()), source: "*.{rs,toml}",
-      resources: "TreeSitterRsGlobsetParser", capture: "punctuation.delimiter",
+      grammar: "rs_globset", capture: "punctuation.delimiter",
       ranges: [NSRange(location: 5, length: 1)])
   }
 
   private func checkHighlights(
-    _ language: Language, source: String, resources: String, capture: String,
+    _ language: Language, source: String, grammar: String, capture: String,
     ranges: [NSRange]
   ) throws {
     let parser = Parser()
@@ -67,7 +67,7 @@ final class TreeSitterGlobTests: XCTestCase {
     XCTAssertEqual(root.range, NSRange(location: 0, length: source.utf16.count))
 
     let query = try Query(
-      language: language, data: bundledHighlights(for: resources))
+      language: language, data: bundledHighlights(for: grammar))
     let highlights = query.execute(in: tree).resolve(
       with: .init(string: source)
     ).highlights()
@@ -75,7 +75,7 @@ final class TreeSitterGlobTests: XCTestCase {
     XCTAssertEqual(matches, ranges)
   }
 
-  private func bundledHighlights(for target: String) throws -> Data {
+  private func bundledHighlights(for grammar: String) throws -> Data {
     #if os(macOS)
       let runner = Bundle(for: Self.self).bundleURL
     #else
@@ -85,6 +85,7 @@ final class TreeSitterGlobTests: XCTestCase {
     let products = runner.deletingLastPathComponent()
     let entries = try FileManager.default.contentsOfDirectory(
       at: products, includingPropertiesForKeys: nil)
+    let target = "TreeSitterGlob"
     let resources = try XCTUnwrap(
       entries.first {
         $0.deletingPathExtension().lastPathComponent.hasSuffix("_\(target)")
@@ -92,6 +93,7 @@ final class TreeSitterGlobTests: XCTestCase {
       "Missing \(target) resources in \(products.path)")
     let root = Bundle(url: resources)?.resourceURL ?? resources
     return try Data(
-      contentsOf: root.appendingPathComponent("queries/highlights.scm"))
+      contentsOf: root.appendingPathComponent(
+        "queries/\(grammar)/highlights.scm"))
   }
 }

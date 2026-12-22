@@ -9,36 +9,25 @@ from .binding import (
     language_rs_globset,
 )
 
-HIGHLIGHTS_QUERY_MINIMATCH: str = (
-    files(__package__)
-    .joinpath("queries_minimatch/highlights.scm")
-    .read_text("utf-8")
-)
-HIGHLIGHTS_QUERY_PEP639_GLOB: str = (
-    files(__package__)
-    .joinpath("queries_pep639_glob/highlights.scm")
-    .read_text("utf-8")
-)
-HIGHLIGHTS_QUERY_PY_FNMATCH: str = (
-    files(__package__)
-    .joinpath("queries_py_fnmatch/highlights.scm")
-    .read_text("utf-8")
-)
-HIGHLIGHTS_QUERY_PY_GLOB: str = (
-    files(__package__)
-    .joinpath("queries_py_glob/highlights.scm")
-    .read_text("utf-8")
-)
-HIGHLIGHTS_QUERY_RS_GLOB: str = (
-    files(__package__)
-    .joinpath("queries_rs_glob/highlights.scm")
-    .read_text("utf-8")
-)
-HIGHLIGHTS_QUERY_RS_GLOBSET: str = (
-    files(__package__)
-    .joinpath("queries_rs_globset/highlights.scm")
-    .read_text("utf-8")
-)
+_queries = files(__package__).joinpath("queries")
+HIGHLIGHTS_QUERY_MINIMATCH: str = _queries.joinpath(
+    "minimatch/highlights.scm"
+).read_text("utf-8")
+HIGHLIGHTS_QUERY_PEP639_GLOB: str = _queries.joinpath(
+    "pep639_glob/highlights.scm"
+).read_text("utf-8")
+HIGHLIGHTS_QUERY_PY_FNMATCH: str = _queries.joinpath(
+    "py_fnmatch/highlights.scm"
+).read_text("utf-8")
+HIGHLIGHTS_QUERY_PY_GLOB: str = _queries.joinpath(
+    "py_glob/highlights.scm"
+).read_text("utf-8")
+HIGHLIGHTS_QUERY_RS_GLOB: str = _queries.joinpath(
+    "rs_glob/highlights.scm"
+).read_text("utf-8")
+HIGHLIGHTS_QUERY_RS_GLOBSET: str = _queries.joinpath(
+    "rs_globset/highlights.scm"
+).read_text("utf-8")
 
 __all__ = [
     "HIGHLIGHTS_QUERY_MINIMATCH",

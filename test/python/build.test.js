@@ -58,11 +58,9 @@ test("sdist, wheel and npm archives install the public Python binding in isolate
       "README.md",
       "bindings/python",
       "pyproject.toml",
+      "queries",
       "setup.py",
-      ...configuration.grammars.flatMap(({ path }) => [
-        join(path, "queries"),
-        join(path, "src"),
-      ]),
+      ...configuration.grammars.map(({ path }) => join(path, "src")),
       ...new Set(configuration.grammars.flatMap(scannerHeaders)),
     ]) {
       cpSync(join(root, path), join(source, path), { recursive: true });

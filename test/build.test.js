@@ -98,7 +98,7 @@ test("each dialect declares its injection name, query and shared dependencies", 
     names,
   );
   for (const grammar of grammars) {
-    assert.equal(grammar.highlights, `${grammar.path}/queries/highlights.scm`);
+    assert.equal(grammar.highlights, `queries/${grammar.name}/highlights.scm`);
     assert.deepEqual(
       grammar["external-files"],
       [

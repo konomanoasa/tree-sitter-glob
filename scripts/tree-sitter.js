@@ -252,20 +252,18 @@ export function copyGrammarFiles(directory, ...extraPaths) {
 }
 
 function testCorpus(runner, args) {
-  const update = args.some(
-    (arg) => arg === "--update" || /^-[dD0rh]*u/.test(arg),
-  );
   if (
-    !update &&
     args.some(
       (arg) =>
-        ["--debug-graph", "--open-log"].includes(arg) || /^-[d0rh]*D/.test(arg),
+        ["--debug-graph", "--open-log"].includes(arg) ||
+        /^-[d0rhu]*D/.test(arg),
     )
   ) {
     throw new Error("Use tree-sitter test directly to keep debug output.");
   }
-  const cwd = update ? root : join(runner.directory, "corpus");
-  if (!update) copyGrammarFiles(cwd, "test/corpus");
+  const cwd = join(runner.directory, "corpus");
+  copyGrammarFiles(cwd);
+  symlinkSync(join(root, "test"), join(cwd, "test"), "junction");
   return resultStatus(runner.run(["test", ...args], { cwd, stdio: "inherit" }));
 }
 
@@ -302,7 +300,7 @@ function checkQueries() {
       "--format",
       "--config",
       readFileSync(join(root, ".tsqueryrc.json"), "utf8"),
-      ...grammars.map(({ highlights }) => dirname(highlights[0])),
+      "queries",
     ],
     {
       cwd: root,

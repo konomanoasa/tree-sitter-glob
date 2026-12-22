@@ -243,7 +243,7 @@ function byteCaptures(language, input) {
       "--grammar-path",
       language,
       "--captures",
-      `${language}/queries/highlights.scm`,
+      `queries/${language}/highlights.scm`,
     ],
     { input },
   );

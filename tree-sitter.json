@@ -7,7 +7,7 @@
       "scope": "source.minimatch",
       "path": "minimatch",
       "injection-regex": "^minimatch$",
-      "highlights": "minimatch/queries/highlights.scm",
+      "highlights": "queries/minimatch/highlights.scm",
       "external-files": [
         "common/scanner.h",
         "minimatch/src/tokens.h"
@@ -19,7 +19,7 @@
       "scope": "source.pep639_glob",
       "path": "pep639_glob",
       "injection-regex": "^pep639_glob$",
-      "highlights": "pep639_glob/queries/highlights.scm",
+      "highlights": "queries/pep639_glob/highlights.scm",
       "external-files": [
         "common/scanner.h",
         "pep639_glob/src/tokens.h",
@@ -34,7 +34,7 @@
       "scope": "source.py_fnmatch",
       "path": "py_fnmatch",
       "injection-regex": "^py_fnmatch$",
-      "highlights": "py_fnmatch/queries/highlights.scm",
+      "highlights": "queries/py_fnmatch/highlights.scm",
       "external-files": [
         "common/python/grammar.js",
         "common/python/scanner.h",
@@ -48,7 +48,7 @@
       "scope": "source.py_glob",
       "path": "py_glob",
       "injection-regex": "^py_glob$",
-      "highlights": "py_glob/queries/highlights.scm",
+      "highlights": "queries/py_glob/highlights.scm",
       "external-files": [
         "common/python/grammar.js",
         "common/python/scanner.h",
@@ -62,7 +62,7 @@
       "scope": "source.rs_glob",
       "path": "rs_glob",
       "injection-regex": "^rs_glob$",
-      "highlights": "rs_glob/queries/highlights.scm",
+      "highlights": "queries/rs_glob/highlights.scm",
       "external-files": [
         "common/rust/scanner.h",
         "common/scanner.h",
@@ -75,7 +75,7 @@
       "scope": "source.rs_globset",
       "path": "rs_globset",
       "injection-regex": "^rs_globset$",
-      "highlights": "rs_globset/queries/highlights.scm",
+      "highlights": "queries/rs_globset/highlights.scm",
       "external-files": [
         "common/rust/scanner.h",
         "common/scanner.h",

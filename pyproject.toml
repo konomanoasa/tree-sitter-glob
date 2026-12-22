@@ -28,31 +28,16 @@ build-backend = "setuptools.build_meta"
 include-package-data = false
 packages = [
     "tree_sitter_glob",
-    "tree_sitter_glob.queries_minimatch",
-    "tree_sitter_glob.queries_pep639_glob",
-    "tree_sitter_glob.queries_py_fnmatch",
-    "tree_sitter_glob.queries_py_glob",
-    "tree_sitter_glob.queries_rs_glob",
-    "tree_sitter_glob.queries_rs_globset",
+    "tree_sitter_glob.queries",
 ]
 
 [tool.setuptools.package-dir]
 tree_sitter_glob = "bindings/python"
-"tree_sitter_glob.queries_minimatch" = "minimatch/queries"
-"tree_sitter_glob.queries_pep639_glob" = "pep639_glob/queries"
-"tree_sitter_glob.queries_py_fnmatch" = "py_fnmatch/queries"
-"tree_sitter_glob.queries_py_glob" = "py_glob/queries"
-"tree_sitter_glob.queries_rs_glob" = "rs_glob/queries"
-"tree_sitter_glob.queries_rs_globset" = "rs_globset/queries"
+"tree_sitter_glob.queries" = "queries"
 
 [tool.setuptools.package-data]
 tree_sitter_glob = ["*.pyi", "py.typed"]
-"tree_sitter_glob.queries_minimatch" = ["*.scm"]
-"tree_sitter_glob.queries_pep639_glob" = ["*.scm"]
-"tree_sitter_glob.queries_py_fnmatch" = ["*.scm"]
-"tree_sitter_glob.queries_py_glob" = ["*.scm"]
-"tree_sitter_glob.queries_rs_glob" = ["*.scm"]
-"tree_sitter_glob.queries_rs_globset" = ["*.scm"]
+"tree_sitter_glob.queries" = ["*/*.scm"]
 
 [tool.poe]
 executor.type = "simple"
@@ -87,28 +72,23 @@ cache-keys = [
     { file = "common/python/scanner.h" },
     { file = "common/rust/scanner.h" },
     { file = "common/scanner.h" },
-    { file = "minimatch/queries/*.scm" },
     { file = "minimatch/src/*.c" },
     { file = "minimatch/src/*.h" },
     { file = "minimatch/src/tree_sitter/*.h" },
-    { file = "pep639_glob/queries/*.scm" },
     { file = "pep639_glob/src/*.c" },
     { file = "pep639_glob/src/*.h" },
     { file = "pep639_glob/src/tree_sitter/*.h" },
-    { file = "py_fnmatch/queries/*.scm" },
     { file = "py_fnmatch/src/*.c" },
     { file = "py_fnmatch/src/*.h" },
     { file = "py_fnmatch/src/tree_sitter/*.h" },
-    { file = "py_glob/queries/*.scm" },
     { file = "py_glob/src/*.c" },
     { file = "py_glob/src/*.h" },
     { file = "py_glob/src/tree_sitter/*.h" },
     { file = "pyproject.toml" },
-    { file = "rs_glob/queries/*.scm" },
+    { file = "queries/*/*.scm" },
     { file = "rs_glob/src/*.c" },
     { file = "rs_glob/src/*.h" },
     { file = "rs_glob/src/tree_sitter/*.h" },
-    { file = "rs_globset/queries/*.scm" },
     { file = "rs_globset/src/*.c" },
     { file = "rs_globset/src/*.h" },
     { file = "rs_globset/src/tree_sitter/*.h" },

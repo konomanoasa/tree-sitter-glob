@@ -6,25 +6,6 @@ import PackageDescription
 let testFiles = try FileManager.default.contentsOfDirectory(
   atPath: "\(Context.packageDirectory)/test/swift")
 
-let parsers = [
-  (name: "TreeSitterMinimatchParser", path: "minimatch"),
-  (name: "TreeSitterPep639GlobParser", path: "pep639_glob"),
-  (name: "TreeSitterPyFnmatchParser", path: "py_fnmatch"),
-  (name: "TreeSitterPyGlobParser", path: "py_glob"),
-  (name: "TreeSitterRsGlobParser", path: "rs_glob"),
-  (name: "TreeSitterRsGlobsetParser", path: "rs_globset"),
-]
-
-let parserTargets = parsers.map {
-  Target.target(
-    name: $0.name,
-    path: $0.path,
-    sources: ["src/parser.c"],
-    resources: [.copy("queries")],
-    publicHeadersPath: "src/tree_sitter"
-  )
-}
-
 let package = Package(
   name: "TreeSitterGlob",
   products: [
@@ -37,13 +18,19 @@ let package = Package(
   targets: [
     .target(
       name: "TreeSitterGlob",
-      dependencies: parsers.map { .target(name: $0.name) },
       path: ".",
-      sources: parsers.map { "\($0.path)/src/scanner.c" },
+      sources: [
+        "minimatch/src/parser.c", "minimatch/src/scanner.c",
+        "pep639_glob/src/parser.c", "pep639_glob/src/scanner.c",
+        "py_fnmatch/src/parser.c", "py_fnmatch/src/scanner.c",
+        "py_glob/src/parser.c", "py_glob/src/scanner.c",
+        "rs_glob/src/parser.c", "rs_glob/src/scanner.c",
+        "rs_globset/src/parser.c", "rs_globset/src/scanner.c",
+      ],
+      resources: [.copy("queries")],
       publicHeadersPath: "bindings/swift",
       cSettings: [.headerSearchPath("minimatch/src")]
-    )
-  ] + parserTargets + [
+    ),
     .testTarget(
       name: "TreeSitterGlobTests",
       dependencies: [
@@ -52,7 +39,7 @@ let package = Package(
       ],
       path: "test/swift",
       exclude: testFiles.filter { $0.hasSuffix(".js") }
-    )
+    ),
   ],
   cLanguageStandard: .c17
 )
