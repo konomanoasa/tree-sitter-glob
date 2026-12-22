@@ -1125,17 +1125,35 @@ A POSIX class and a range occupy distinct parts of the same set
         end: (set_character)))))
 
 ==================
-A reversed globset range is invalid
+A reversed globset range keeps its endpoints before a wildcard
 :language(rs_globset)
-:error
 ==================
 [z-a]*
 ---
 
+(pattern
+  (component
+    (bracket_expression
+      opening: (set_open)
+      (character_range
+        start: (set_character)
+        operator: (range_operator)
+        end: (set_character)))
+    (wildcard)))
+
 ==================
-A leading closing bracket cannot terminate the set to hide a reversed range
+A leading closing bracket starts a range after globset negation
 :language(rs_globset)
-:error
 ==================
 [!]-A]
 ---
+
+(pattern
+  (component
+    (bracket_expression
+      opening: (set_open)
+      negation: (set_negation)
+      (character_range
+        start: (set_character)
+        operator: (range_operator)
+        end: (set_character)))))

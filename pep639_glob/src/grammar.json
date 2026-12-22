@@ -182,6 +182,10 @@
         },
         {
           "type": "SYMBOL",
+          "name": "_supplementary_set_character"
+        },
+        {
+          "type": "SYMBOL",
           "name": "_hyphen"
         }
       ]
@@ -258,6 +262,10 @@
     {
       "type": "SYMBOL",
       "name": "literal"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_supplementary_set_character"
     },
     {
       "type": "SYMBOL",

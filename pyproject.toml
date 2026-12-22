@@ -69,12 +69,12 @@ executor.type = "simple"
 [tool.poe.tasks]
 build = "uv build --no-sources"
 check = [
-    { cmd = "ruff check setup.py bindings/python test/bindings.test.py" },
-    { cmd = "ty check setup.py bindings/python test/bindings.test.py" },
-    { cmd = "ruff format --check setup.py bindings/python test/bindings.test.py" },
+    { cmd = "ruff check setup.py bindings/python test/python/bindings.test.py" },
+    { cmd = "ty check setup.py bindings/python test/python/bindings.test.py" },
+    { cmd = "ruff format --check setup.py bindings/python test/python/bindings.test.py" },
 ]
-format = "ruff format setup.py bindings/python test/bindings.test.py"
-test = "python test/bindings.test.py"
+format = "ruff format setup.py bindings/python test/python/bindings.test.py"
+test = "python test/python/bindings.test.py"
 
 [tool.ruff]
 indent-width = 4
@@ -96,6 +96,7 @@ cache-keys = [
     { file = "common/posix/scanner.h" },
     { file = "common/python/scanner.h" },
     { file = "common/rust/scanner.h" },
+    { file = "common/scanner.h" },
     { file = "minimatch/queries/*.scm" },
     { file = "minimatch/src/*.c" },
     { file = "minimatch/src/*.h" },

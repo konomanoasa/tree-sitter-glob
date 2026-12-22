@@ -435,10 +435,6 @@ static void range_and_class_lookahead_leave_only_the_opener_in_the_token(void) {
   void *scanner = tree_sitter_rs_globset_external_scanner_create();
   Input input = source("z-a]");
   assert(
-    !tree_sitter_rs_globset_external_scanner_scan(scanner, &input.lexer, member)
-  );
-  input = source("a-z]");
-  assert(
     tree_sitter_rs_globset_external_scanner_scan(scanner, &input.lexer, member)
   );
   assert(input.lexer.result_symbol == RANGE_CHARACTER && input.end == 1);

@@ -49,6 +49,7 @@ setup(
                 "common/posix/scanner.h",
                 "common/python/scanner.h",
                 "common/rust/scanner.h",
+                "common/scanner.h",
                 "minimatch/src/tokens.h",
                 "minimatch/src/tree_sitter/alloc.h",
                 "minimatch/src/tree_sitter/parser.h",

@@ -22,6 +22,7 @@ fn main() {
     "common/posix/scanner.h",
     "common/python/scanner.h",
     "common/rust/scanner.h",
+    "common/scanner.h",
   ];
   for path in grammars
     .iter()

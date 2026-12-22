@@ -17,6 +17,7 @@ import {
   tokenName,
 } from "./tree-sitter.js";
 
+const binding = "test/c/bindings.test.c";
 const contract = "test/scanner.test.c";
 const warnings = ["-Wall", "-Wextra", "-Werror", "-pedantic"];
 const sanitizer = [
@@ -129,10 +130,25 @@ function llvmCommands() {
 }
 
 function checkDiagnostics(clang, clangd, sources) {
-  for (const source of sources)
+  for (const source of sources) {
+    const env = { ...process.env };
+    if (source === binding) {
+      const include = run(
+        "pkg-config",
+        ["--variable=includedir", "tree-sitter"],
+        {
+          stdio: "pipe",
+        },
+      ).stdout.trim();
+      env.CPATH = [join(root, "bindings/c"), include, env.CPATH]
+        .filter(Boolean)
+        .join(delimiter);
+    }
     run(clangd, ["--log=error", "--tweaks=", `--check=${source}`], {
+      env,
       timeout: diagnosticTimeoutMs,
     });
+  }
   for (const grammar of configuration.grammars) {
     const src = join(root, grammar.path, "src");
     const flags = [
@@ -184,8 +200,29 @@ function main(args) {
     );
   const { grammars } = configuration;
   const sources = [
+    "bindings/c/tree_sitter/tree-sitter-glob.h",
+    "bindings/go/minimatch_parser.c",
+    "bindings/go/minimatch_scanner.c",
+    "bindings/go/pep639_glob_parser.c",
+    "bindings/go/pep639_glob_scanner.c",
+    "bindings/go/picomatch_parser.c",
+    "bindings/go/picomatch_scanner.c",
+    "bindings/go/posix_fnmatch_parser.c",
+    "bindings/go/posix_fnmatch_scanner.c",
+    "bindings/go/posix_glob_parser.c",
+    "bindings/go/posix_glob_scanner.c",
+    "bindings/go/py_fnmatch_parser.c",
+    "bindings/go/py_fnmatch_scanner.c",
+    "bindings/go/py_glob_parser.c",
+    "bindings/go/py_glob_scanner.c",
+    "bindings/go/rs_glob_parser.c",
+    "bindings/go/rs_glob_scanner.c",
+    "bindings/go/rs_globset_parser.c",
+    "bindings/go/rs_globset_scanner.c",
+    "bindings/swift/glob.h",
     ...new Set(grammars.flatMap(scannerHeaders)),
     ...grammars.map(({ path }) => join(path, "src/scanner.c")),
+    binding,
     contract,
   ];
   const testing = mode === "--test" || mode === "--sanitize";

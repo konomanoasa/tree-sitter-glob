@@ -1,5 +1,9 @@
 #include "tokens.h"
-#include "tree_sitter/parser.h"
+#include "../../common/scanner.h"
+
+static bool supplementary_start(int32_t c) {
+  return c > 0xffff || (c >= 0xd800 && c <= 0xdbff);
+}
 
 static bool literal_character(int32_t c) {
   if (c == ' ' || c == '-' || c == '.' || c == '_') return true;
@@ -47,16 +51,33 @@ bool tree_sitter_pep639_glob_external_scanner_scan(
   const bool *valid
 ) {
   (void)payload;
+  if (valid[ERROR_SENTINEL]) return false;
+  if (
+    valid[SUPPLEMENTARY_SET_CHARACTER] && supplementary_start(lexer->lookahead)
+  )
+    return literal_character(take_scalar(lexer)) &&
+      emit(lexer, valid, SUPPLEMENTARY_SET_CHARACTER);
   if (lexer->lookahead != '*') {
-    while (literal_character(lexer->lookahead)) lexer->advance(lexer, false);
-    if (lexer->lookahead >= 0x80) lexer->advance(lexer, false);
-    return false;
+    bool supplementary = false;
+    while (true) {
+      int32_t c = lexer->lookahead;
+      if (supplementary) lexer->mark_end(lexer);
+      if (supplementary_start(c)) {
+        if (!literal_character(take_scalar(lexer))) break;
+        supplementary = true;
+      } else if (literal_character(c)) {
+        advance(lexer);
+      } else {
+        if (c >= 0x80) advance(lexer);
+        break;
+      }
+    }
+    return supplementary && emit(lexer, valid, LITERAL);
   }
-  if (valid[ERROR_SENTINEL] || !valid[GLOBSTAR]) return false;
-  lexer->advance(lexer, false);
+  if (!valid[GLOBSTAR]) return false;
+  advance(lexer);
   if (lexer->lookahead != '*') return false;
-  lexer->advance(lexer, false);
-  if (lexer->lookahead != '/' && !lexer->eof(lexer)) return false;
-  lexer->result_symbol = GLOBSTAR;
-  return true;
+  advance(lexer);
+  return (lexer->lookahead == '/' || lexer->eof(lexer)) &&
+    emit(lexer, valid, GLOBSTAR);
 }

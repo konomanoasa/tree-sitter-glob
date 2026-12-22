@@ -1,24 +1,13 @@
 #ifndef TREE_SITTER_GLOB_PYTHON_SCANNER_H
 #define TREE_SITTER_GLOB_PYTHON_SCANNER_H
 
-#include "tree_sitter/parser.h"
-
-static inline void advance(TSLexer *lexer) {
-  lexer->advance(lexer, false);
-}
-
-static inline bool emit(TSLexer *lexer, const bool *valid, TSSymbol token) {
-  if (!valid[token]) return false;
-  lexer->result_symbol = token;
-  return true;
-}
+#include "../scanner.h"
 
 enum PythonPattern { PYTHON_FILENAME, PYTHON_PATHNAME };
 
 static inline bool
 python_character(TSLexer *lexer, enum PythonPattern pattern) {
-  return !lexer->eof(lexer) &&
-    lexer->lookahead >= 0 &&
+  return available(lexer) &&
     (pattern == PYTHON_FILENAME || lexer->lookahead != '/');
 }
 
@@ -33,7 +22,7 @@ python_set_close_ahead(TSLexer *lexer, enum PythonPattern pattern) {
   if (lexer->lookahead == ']') advance(lexer);
   while (python_character(lexer, pattern)) {
     if (lexer->lookahead == ']') return true;
-    advance(lexer);
+    if (take_scalar(lexer) < 0) return false;
   }
   return false;
 }
@@ -41,8 +30,7 @@ python_set_close_ahead(TSLexer *lexer, enum PythonPattern pattern) {
 static inline bool
 scan_member(TSLexer *lexer, const bool *valid, enum PythonPattern pattern) {
   int32_t c = lexer->lookahead;
-  if (c == ']') return false;
-  advance(lexer);
+  if (c == ']' || take_scalar(lexer) < 0) return false;
   if (c == '!' && valid[SET_NEGATION]) return emit(lexer, valid, SET_NEGATION);
   if (
     c == '-' &&
@@ -67,7 +55,7 @@ scan_python(TSLexer *lexer, const bool *valid, enum PythonPattern pattern) {
   }
   if (!ordinary(lexer, pattern)) return false;
   do {
-    advance(lexer);
+    if (take_scalar(lexer) < 0) return false;
   } while (ordinary(lexer, pattern));
   return emit(lexer, valid, LITERAL);
 }

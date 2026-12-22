@@ -9,6 +9,7 @@
       "injection-regex": "^minimatch$",
       "highlights": "minimatch/queries/highlights.scm",
       "external-files": [
+        "common/scanner.h",
         "minimatch/src/tokens.h"
       ]
     },
@@ -20,6 +21,7 @@
       "injection-regex": "^pep639_glob$",
       "highlights": "pep639_glob/queries/highlights.scm",
       "external-files": [
+        "common/scanner.h",
         "pep639_glob/src/tokens.h",
         "unicode/characters.js",
         "unicode/properties.json",
@@ -34,6 +36,7 @@
       "injection-regex": "^picomatch$",
       "highlights": "picomatch/queries/highlights.scm",
       "external-files": [
+        "common/scanner.h",
         "picomatch/src/tokens.h"
       ]
     },
@@ -47,6 +50,7 @@
       "external-files": [
         "common/posix/grammar.js",
         "common/posix/scanner.h",
+        "common/scanner.h",
         "posix_fnmatch/src/tokens.h"
       ]
     },
@@ -60,6 +64,7 @@
       "external-files": [
         "common/posix/grammar.js",
         "common/posix/scanner.h",
+        "common/scanner.h",
         "posix_glob/src/tokens.h"
       ]
     },
@@ -73,6 +78,7 @@
       "external-files": [
         "common/python/grammar.js",
         "common/python/scanner.h",
+        "common/scanner.h",
         "py_fnmatch/src/tokens.h"
       ]
     },
@@ -86,6 +92,7 @@
       "external-files": [
         "common/python/grammar.js",
         "common/python/scanner.h",
+        "common/scanner.h",
         "py_glob/src/tokens.h"
       ]
     },
@@ -98,6 +105,7 @@
       "highlights": "rs_glob/queries/highlights.scm",
       "external-files": [
         "common/rust/scanner.h",
+        "common/scanner.h",
         "rs_glob/src/tokens.h"
       ]
     },
@@ -110,6 +118,7 @@
       "highlights": "rs_globset/queries/highlights.scm",
       "external-files": [
         "common/rust/scanner.h",
+        "common/scanner.h",
         "rs_globset/src/tokens.h"
       ]
     }
@@ -123,11 +132,11 @@
     }
   },
   "bindings": {
-    "c": false,
-    "go": false,
+    "c": true,
+    "go": true,
     "node": true,
     "python": true,
     "rust": true,
-    "swift": false
+    "swift": true
   }
 }

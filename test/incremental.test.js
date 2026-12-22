@@ -571,6 +571,22 @@ test("editing a nested globset alternate after a long path preserves its written
   );
 });
 
+test("reversing a globset range keeps both endpoints in source order", () => {
+  const parser = createParser(rs_globset);
+  let tree = parser.parse("[a-c]*");
+  for (const start of ["z", "a"]) {
+    const source = `[${start}-c]*`;
+    replace(tree, 1, 1, start);
+    tree = parser.parse(source, tree);
+    const root = tree.rootNode;
+    compare(root, parser.parse(source).rootNode);
+    assert.equal(root.hasError, false);
+    const [range] = root.descendantsOfType("character_range");
+    assert.equal(range.childForFieldName("start")?.text, start);
+    assert.equal(range.childForFieldName("end")?.text, "c");
+  }
+});
+
 test("quoting and restoring a globset comma updates its alternatives and capture", () => {
   const parser = createParser(rs_globset);
   const query = new Parser.Query(rs_globset, rs_globset.HIGHLIGHTS_QUERY);
@@ -670,14 +686,6 @@ for (const {
     remove: "]",
     insert: "",
     description: "unclosed globset bracket",
-  },
-  {
-    language: rs_globset,
-    initial: "[a-c]*",
-    startIndex: 1,
-    remove: "a",
-    insert: "z",
-    description: "reversed globset range",
   },
   {
     language: rs_globset,

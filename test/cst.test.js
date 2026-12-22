@@ -292,6 +292,45 @@ function leafText(node) {
 }
 
 for (const [name, language] of Object.entries(languages)) {
+  test(`${name} rejects isolated UTF-16 surrogates in pattern text`, () => {
+    const parser = createParser(language);
+    for (const value of ["\ud800", "\udfff"]) {
+      for (const source of [`a${value}b`, `[${value}]`, `\\${value}`]) {
+        assert.equal(
+          parser.parse(source).rootNode.hasError,
+          true,
+          JSON.stringify(source),
+        );
+      }
+    }
+  });
+
+  test(`${name} keeps split UTF-16 pairs in a single leaf`, () => {
+    const parser = createParser(language);
+    const cases = [
+      { source: "*a𐐁b", leaves: ["*", "a𐐁b"] },
+      { source: "[𐐀-𐐁]", leaves: ["[", "𐐀", "-", "𐐁", "]"] },
+    ];
+    if (
+      [
+        "minimatch",
+        "picomatch",
+        "posix_fnmatch",
+        "posix_glob",
+        "rs_globset",
+      ].includes(name)
+    ) {
+      cases.push({ source: "\\𐐁", leaves: ["\\𐐁"] });
+    }
+    for (const { source, leaves } of cases) {
+      for (let bufferSize = 2; bufferSize <= source.length + 1; bufferSize++) {
+        const root = parser.parse(source, null, { bufferSize }).rootNode;
+        assert.equal(root.hasError, false, source);
+        assert.deepEqual(leafText(root), leaves, source);
+      }
+    }
+  });
+
   test(`${name} separates set members from the preceding literal`, () => {
     const root = createParser(language).parse("abc[xyz]*").rootNode;
     assert.equal(root.hasError, false);

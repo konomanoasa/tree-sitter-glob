@@ -16,6 +16,7 @@ include = [
   "/common/posix/scanner.h",
   "/common/python/scanner.h",
   "/common/rust/scanner.h",
+  "/common/scanner.h",
   "/minimatch/queries/*.scm",
   "/minimatch/src/*.c",
   "/minimatch/src/*.h",
@@ -61,7 +62,7 @@ include = [
   "/rs_globset/src/*.h",
   "/rs_globset/src/node-types.json",
   "/rs_globset/src/tree_sitter/*.h",
-  "/test/bindings.test.rs",
+  "/test/rust/bindings.test.rs",
 ]
 
 [lib]
@@ -69,7 +70,7 @@ path = "bindings/rust/lib.rs"
 
 [[test]]
 name = "bindings"
-path = "test/bindings.test.rs"
+path = "test/rust/bindings.test.rs"
 
 [dependencies]
 tree-sitter-language = "=0.1.9"

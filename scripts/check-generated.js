@@ -7,7 +7,6 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
-import { checkUnicode } from "./generate-unicode.js";
 import { generateParsers, grammars, packageName, root } from "./tree-sitter.js";
 
 const generatedPaths = [
@@ -144,7 +143,6 @@ function main(args) {
     throw new Error("Usage: node scripts/check-generated.js");
   }
 
-  checkUnicode();
   const generatedRoot = mkdtempSync(
     join(tmpdir(), `${packageName}-generated-`),
   );

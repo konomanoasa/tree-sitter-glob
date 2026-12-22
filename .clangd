@@ -33,6 +33,14 @@ CompileFlags:
 ---
 If:
   PathMatch:
+    - common/scanner\.h
+CompileFlags:
+  Add:
+    - -I../minimatch/src
+
+---
+If:
+  PathMatch:
     - common/posix/scanner\.h
 CompileFlags:
   Add:
@@ -66,6 +74,15 @@ CompileFlags:
   Add:
     - -DTEST_MINIMATCH
     - -I../minimatch/src
+    - -ferror-limit=0
+
+---
+If:
+  PathMatch:
+    - bindings/go/.*scanner\.c
+CompileFlags:
+  Add:
+    - -I../../minimatch/src
     - -ferror-limit=0
 
 ---

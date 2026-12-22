@@ -3,7 +3,12 @@ import { pep639Alphanumeric } from "../unicode/characters.js";
 export default grammar({
   name: "pep639_glob",
   extras: () => [],
-  externals: ($) => [$.literal, $.globstar, $._error_sentinel],
+  externals: ($) => [
+    $.literal,
+    $._supplementary_set_character,
+    $.globstar,
+    $._error_sentinel,
+  ],
   rules: {
     pattern: ($) =>
       seq($.component, repeat(seq($.path_separator, optional($.component)))),
@@ -30,7 +35,11 @@ export default grammar({
     _set_item: ($) =>
       choice($.set_character, $._member_and_hyphen, $.character_range),
     set_character: ($) =>
-      choice(new RegExp(`[${pep639Alphanumeric} ._]`, "u"), $._hyphen),
+      choice(
+        new RegExp(`[${pep639Alphanumeric} ._]`, "u"),
+        $._supplementary_set_character,
+        $._hyphen,
+      ),
     _hyphen: () => /-/,
     character_range: ($) =>
       prec.right(

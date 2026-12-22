@@ -1,18 +1,8 @@
 #ifndef TREE_SITTER_GLOB_POSIX_SCANNER_H
 #define TREE_SITTER_GLOB_POSIX_SCANNER_H
 
-#include "tree_sitter/parser.h"
+#include "../scanner.h"
 #include <string.h>
-
-static inline void advance(TSLexer *lexer) {
-  lexer->advance(lexer, false);
-}
-
-static inline bool emit(TSLexer *lexer, const bool *valid, TSSymbol token) {
-  if (!valid[token]) return false;
-  lexer->result_symbol = token;
-  return true;
-}
 
 static inline bool posix_separator(int32_t c) {
 #ifdef POSIX_PATHNAME
@@ -79,7 +69,7 @@ collating_element(TSLexer *lexer, int32_t marker, uint32_t *closes) {
       if (closes) ++*closes;
     }
     if (!closes && c == marker) lexer->mark_end(lexer);
-    advance(lexer);
+    if (take_scalar(lexer) < 0) return false;
     if (c == marker && lexer->lookahead == ']')
       return nonempty && !(marker == '=' && lone_hyphen);
     lone_hyphen = !nonempty && c == '-';
@@ -107,7 +97,7 @@ static inline bool probe_set(TSLexer *lexer, PosixScanner *state) {
   while (posix_character(lexer->lookahead)) {
     int32_t c = lexer->lookahead;
     if (c == ']' && position != FIRST) return true;
-    advance(lexer);
+    if (take_scalar(lexer) < 0) return false;
     if (c == '-' && position != FIRST && position != NEED_END) {
       if (lexer->lookahead == ']') return true;
       if (position != ENDPOINT) break;
@@ -170,7 +160,7 @@ static inline bool text(TSLexer *lexer, PosixScanner *state) {
 static inline bool scan_member(TSLexer *lexer, const bool *valid) {
   int32_t c = lexer->lookahead;
   if (c == ']') return false;
-  advance(lexer);
+  if (take_scalar(lexer) < 0) return false;
   if (c == '[') return emit(lexer, valid, inner_open(lexer->lookahead));
   if (c == '!' && valid[SET_NEGATION]) return emit(lexer, valid, SET_NEGATION);
   if (
@@ -217,7 +207,7 @@ scan_posix(PosixScanner *state, TSLexer *lexer, const bool *valid) {
     if (component_end(lexer)) return emit(lexer, valid, LITERAL);
     if (lexer->lookahead <= 0) return false;
     if (lexer->lookahead == '[' && state->literal_opens) --state->literal_opens;
-    advance(lexer);
+    if (take_scalar(lexer) < 0) return false;
     return emit(lexer, valid, ESCAPE);
   }
   if (!text(lexer, state)) {
@@ -229,7 +219,7 @@ scan_posix(PosixScanner *state, TSLexer *lexer, const bool *valid) {
     return emit(lexer, valid, SET_OPEN);
   }
   do {
-    advance(lexer);
+    if (take_scalar(lexer) < 0) return false;
   } while (text(lexer, state));
   return emit(lexer, valid, LITERAL);
 }

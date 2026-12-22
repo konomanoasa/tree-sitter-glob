@@ -11,7 +11,7 @@ static bool scan_stars(TSLexer *lexer, const bool *valid) {
 static bool scan_member(TSLexer *lexer, const bool *valid) {
   int32_t c = lexer->lookahead;
   if (c == ']' && !valid[INITIAL_CLOSE]) return false;
-  advance(lexer);
+  if (take_scalar(lexer) < 0) return false;
   if (c == ']') return emit(lexer, valid, INITIAL_CLOSE);
   if (c == '!' && valid[SET_NEGATION]) return emit(lexer, valid, SET_NEGATION);
   if (
@@ -60,7 +60,7 @@ bool tree_sitter_rs_glob_external_scanner_scan(
   if (lexer->lookahead == '*') return scan_stars(lexer, valid);
   if (!ordinary_path_character(lexer)) return false;
   do {
-    advance(lexer);
+    if (take_scalar(lexer) < 0) return false;
   } while (ordinary_path_character(lexer));
   return emit(lexer, valid, LITERAL);
 }

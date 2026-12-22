@@ -41,39 +41,29 @@ static bool class_tail(TSLexer *lexer) {
   return lexer->lookahead == ']';
 }
 
-static int32_t range_end(TSLexer *lexer) {
+static bool has_range_end(TSLexer *lexer) {
   advance(lexer);
-  int32_t c = lexer->lookahead;
-  if (!available(lexer) || c == ']') return -1;
-  advance(lexer);
-  if (c == '[' && class_tail(lexer)) return -1;
-  if (c != '\\') return c;
-  if (!available(lexer)) return -1;
-  c = lexer->lookahead;
-  advance(lexer);
-  return c;
+  if (!available(lexer) || lexer->lookahead == ']') return false;
+  int32_t c = take_scalar(lexer);
+  if (c == '[') return !class_tail(lexer);
+  if (c == '\\') return available(lexer) && take_scalar(lexer) >= 0;
+  return c >= 0;
 }
 
 static bool scan_member(TSLexer *lexer, const bool *valid) {
   int32_t c = lexer->lookahead;
   bool initial_close = c == ']' && valid[INITIAL_CLOSE];
   if (c == ']' && !initial_close) return false;
-  advance(lexer);
+  c = take_scalar(lexer);
+  if (c < 0) return false;
   if (c == '!' && valid[SET_NEGATION]) return emit(lexer, valid, SET_NEGATION);
   bool escaped = c == '\\';
-  if (escaped) {
-    if (!available(lexer)) return false;
-    c = lexer->lookahead;
-    advance(lexer);
-  }
+  if (escaped && (!available(lexer) || take_scalar(lexer) < 0)) return false;
   lexer->mark_end(lexer);
-  if (!escaped && c == '[' && lexer->lookahead == ':' && valid[CLASS_OPEN])
+  if (c == '[' && lexer->lookahead == ':' && valid[CLASS_OPEN])
     return emit(lexer, valid, class_tail(lexer) ? CLASS_OPEN : SET_CHARACTER);
-  if (valid[RANGE_CHARACTER] && lexer->lookahead == '-') {
-    int32_t end = range_end(lexer);
-    enum Token start = escaped ? RANGE_ESCAPE : RANGE_CHARACTER;
-    if (end >= 0) return end >= c && emit(lexer, valid, start);
-  }
+  if (valid[RANGE_CHARACTER] && lexer->lookahead == '-' && has_range_end(lexer))
+    return emit(lexer, valid, escaped ? RANGE_ESCAPE : RANGE_CHARACTER);
   if (initial_close) return emit(lexer, valid, INITIAL_CLOSE);
   return emit(lexer, valid, escaped ? ESCAPE : SET_CHARACTER);
 }
@@ -132,13 +122,13 @@ bool tree_sitter_rs_globset_external_scanner_scan(
   }
   if (lexer->lookahead == '\\') {
     advance(lexer);
-    if (!available(lexer)) return false;
-    advance(lexer);
-    return emit(lexer, valid, ESCAPE);
+    return available(lexer) &&
+      take_scalar(lexer) >= 0 &&
+      emit(lexer, valid, ESCAPE);
   }
   if (!ordinary(lexer, in_arm)) return false;
   do {
-    advance(lexer);
+    if (take_scalar(lexer) < 0) return false;
   } while (ordinary(lexer, in_arm));
   return emit(lexer, valid, in_arm ? ARM_LITERAL : LITERAL);
 }

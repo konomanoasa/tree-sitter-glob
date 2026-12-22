@@ -1,27 +1,12 @@
 #include "tokens.h"
-#include "tree_sitter/parser.h"
+#include "../../common/scanner.h"
 #include "tree_sitter/alloc.h"
 #include <stdint.h>
 
-static inline void advance(TSLexer *lexer) {
-  lexer->advance(lexer, false);
-}
-
-static inline bool emit(TSLexer *lexer, const bool *valid, TSSymbol token) {
-  if (!valid[token]) return false;
-  lexer->result_symbol = token;
-  return true;
-}
-
-static bool available(TSLexer *lexer) {
-  return !lexer->eof(lexer) && lexer->lookahead >= 0;
-}
-
 static int32_t preview_character(TSLexer *lexer) {
-  int32_t c = lexer->lookahead;
-  advance(lexer);
+  int32_t c = take_scalar(lexer);
   if (c != '\\') return c;
-  if (available(lexer)) advance(lexer);
+  if (available(lexer)) take_scalar(lexer);
   return 0;
 }
 
@@ -111,7 +96,7 @@ static bool closes(TSLexer *lexer, char close, bool *unclosed_inside) {
 static bool scan_member(TSLexer *lexer, const bool *valid) {
   int32_t c = lexer->lookahead;
   if (c == ']' && !valid[INITIAL_CLOSE]) return false;
-  advance(lexer);
+  if (take_scalar(lexer) < 0) return false;
   if (c == ']') return emit(lexer, valid, INITIAL_CLOSE);
   if (c == '^' && valid[SET_NEGATION]) return emit(lexer, valid, SET_NEGATION);
   if (
@@ -152,9 +137,7 @@ static bool scan_text(TSLexer *lexer, const bool *valid, enum Token text) {
       lexer->mark_end(lexer);
       advance(lexer);
       if (lexer->lookahead == '(') return emit(lexer, valid, text);
-    } else {
-      advance(lexer);
-    }
+    } else if (take_scalar(lexer) < 0) return false;
   }
   lexer->mark_end(lexer);
   return emit(lexer, valid, text);
@@ -215,21 +198,21 @@ bool tree_sitter_picomatch_external_scanner_scan(
   if (c == '\\') {
     advance(lexer);
     if (!available(lexer)) return emit(lexer, valid, text);
-    advance(lexer);
+    if (take_scalar(lexer) < 0) return false;
     return emit(lexer, valid, ESCAPE);
   }
   if (valid[SET_CHARACTER]) return scan_member(lexer, valid);
   if (valid[QUOTED_TEXT]) {
     if (c == '"') return false;
     do {
-      advance(lexer);
+      if (take_scalar(lexer) < 0) return false;
     } while (
       available(lexer) && lexer->lookahead != '"' && lexer->lookahead != '\\'
     );
     return emit(lexer, valid, QUOTED_TEXT);
   }
   if (boundary(c, text) || c == '"') return false;
-  advance(lexer);
+  if (take_scalar(lexer) < 0) return false;
   if (c == '[') {
     lexer->mark_end(lexer);
     return emit(lexer, valid, skip_set(lexer, NULL) ? SET_OPEN : text);

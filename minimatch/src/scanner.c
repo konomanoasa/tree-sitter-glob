@@ -1,18 +1,8 @@
 #include "tokens.h"
-#include "tree_sitter/parser.h"
+#include "../../common/scanner.h"
 #include "tree_sitter/alloc.h"
 #include <stdint.h>
 #include <string.h>
-
-static inline void advance(TSLexer *lexer) {
-  lexer->advance(lexer, false);
-}
-
-static inline bool emit(TSLexer *lexer, const bool *valid, TSSymbol token) {
-  if (!valid[token]) return false;
-  lexer->result_symbol = token;
-  return true;
-}
 
 enum { END = -2 };
 
@@ -110,7 +100,8 @@ static bool read(Preview *preview) {
     preview->capacity = capacity;
   }
   int32_t previous = preview->length ? preview->data[preview->length - 1].c : 0;
-  int32_t c = preview->lexer->lookahead;
+  int32_t c = take_scalar(preview->lexer);
+  if (c < 0) return false;
   if (previous == '\\' && c != '/') c = 0;
   Character *item = &preview->data[preview->length++];
   *item = (Character){
@@ -118,7 +109,6 @@ static bool read(Preview *preview) {
     .kind = LITERAL,
     .outer = preview->open,
   };
-  advance(preview->lexer);
   if (c == '{') {
     ++preview->opens_read;
     item->suppressed = preview->opens_read <= preview->suppressed_opens ||
@@ -218,7 +208,6 @@ static bool close_set(Preview *preview, size_t *i, enum Scope scope) {
   }
 }
 
-/* Only a lone class can still match here, and it hides no delimiters. */
 static void
 skip_set(Preview *preview, size_t *i, size_t *no_set_until, enum Scope scope) {
   if (*i < *no_set_until) return;
@@ -337,7 +326,7 @@ static bool scan_set_member(
   int32_t c = lexer->lookahead;
   bool initial_close = c == ']' && valid[INITIAL_CLOSE];
   if (stops(c, scope) || (c == ']' && !initial_close)) return false;
-  advance(lexer);
+  if (take_scalar(lexer) < 0) return false;
   if (initial_close) return emit(lexer, valid, INITIAL_CLOSE);
   if ((c == '!' || c == '^') && valid[SET_NEGATION])
     return emit(lexer, valid, SET_NEGATION);
@@ -362,8 +351,8 @@ static bool scan(Preview *preview, TSLexer *lexer, const bool *valid) {
   if (valid[ERROR_SENTINEL] || lexer->eof(lexer) || c < 0) return false;
   if (valid[COMMENT_TEXT]) {
     do {
-      advance(lexer);
-    } while (lexer->lookahead >= 0 && !lexer->eof(lexer));
+      if (take_scalar(lexer) < 0) return false;
+    } while (available(lexer));
     return emit(lexer, valid, COMMENT_TEXT);
   }
   if (valid[COMMENT_MARKER] && c == '#') {
@@ -390,7 +379,7 @@ static bool scan(Preview *preview, TSLexer *lexer, const bool *valid) {
     advance(lexer);
     if (lexer->lookahead == '/' || lexer->lookahead < 0 || lexer->eof(lexer))
       return emit(lexer, valid, literal);
-    advance(lexer);
+    if (take_scalar(lexer) < 0) return false;
     return emit(lexer, valid, ESCAPE);
   }
   if (c == '$') {
@@ -450,7 +439,7 @@ static bool scan(Preview *preview, TSLexer *lexer, const bool *valid) {
   while (!lexer->eof(lexer) && text(lexer->lookahead, scope, nested)) {
     bool prefix = ext_operator(lexer->lookahead);
     if (prefix) lexer->mark_end(lexer);
-    advance(lexer);
+    if (take_scalar(lexer) < 0) return false;
     if (prefix && lexer->lookahead == '(') return emit(lexer, valid, LITERAL);
   }
   lexer->mark_end(lexer);
