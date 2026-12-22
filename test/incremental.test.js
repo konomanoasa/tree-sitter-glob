@@ -3,9 +3,6 @@ import { test } from "node:test";
 import {
   minimatch,
   pep639_glob,
-  picomatch,
-  posix_fnmatch,
-  posix_glob,
   py_fnmatch,
   py_glob,
   rs_glob,
@@ -178,12 +175,6 @@ test("removing a brace close after an unrelated edit restores a set range", () =
 });
 
 for (const { name, language, restoredStars } of [
-  { name: "picomatch", language: picomatch, restoredStars: ["globstar"] },
-  {
-    name: "POSIX glob",
-    language: posix_glob,
-    restoredStars: ["wildcard", "wildcard"],
-  },
   {
     name: "Python fnmatch",
     language: py_fnmatch,
@@ -218,8 +209,6 @@ for (const { name, language, restoredStars } of [
 }
 
 for (const { name, language, slashInSet } of [
-  { name: "POSIX fnmatch", language: posix_fnmatch, slashInSet: true },
-  { name: "POSIX glob", language: posix_glob, slashInSet: false },
   { name: "Python fnmatch", language: py_fnmatch, slashInSet: true },
   { name: "Python glob", language: py_glob, slashInSet: false },
 ]) {
@@ -283,224 +272,6 @@ for (const { name, language, slashInSet } of [
   });
 }
 
-for (const { name, language, suffix } of [
-  { name: "POSIX fnmatch", language: posix_fnmatch, suffix: "" },
-  { name: "POSIX glob", language: posix_glob, suffix: "/[k]" },
-]) {
-  test(`a ${name} star changes between a wildcard, a set member and an escape`, () => {
-    const parser = createParser(language);
-    let tree = parser.parse("[a*");
-    for (const { source, startIndex, deleteCount, insert, type } of [
-      {
-        source: "[a*]",
-        startIndex: 3,
-        deleteCount: 0,
-        insert: "]",
-        type: "set_character",
-      },
-      {
-        source: "[a*",
-        startIndex: 3,
-        deleteCount: 1,
-        insert: "",
-        type: "wildcard",
-      },
-      {
-        source: "[a\\*",
-        startIndex: 2,
-        deleteCount: 0,
-        insert: "\\",
-        type: "escape",
-      },
-      {
-        source: "[a*",
-        startIndex: 2,
-        deleteCount: 1,
-        insert: "",
-        type: "wildcard",
-      },
-    ]) {
-      replace(tree, startIndex, deleteCount, insert);
-      tree = parser.parse(source, tree);
-      assert.equal(tree.rootNode.hasError, false);
-      compare(tree.rootNode, parser.parse(source).rootNode);
-      assert.equal(tree.rootNode.descendantForIndex(2).type, type);
-    }
-  });
-
-  test(`${name} reclassifies a hyphen when the equivalence element changes length`, () => {
-    const parser = createParser(language);
-    const query = new Parser.Query(language, language.HIGHLIGHTS_QUERY);
-    let tree = parser.parse(`[[=-a=]]${suffix}`);
-    for (const { pattern, deleteCount, insert, type, capture } of [
-      {
-        pattern: "[[=-=]]",
-        deleteCount: 1,
-        insert: "",
-        type: "range_operator",
-        capture: "operator",
-      },
-      {
-        pattern: "[[=-a=]]",
-        deleteCount: 0,
-        insert: "a",
-        type: "collating_element",
-        capture: "character.special",
-      },
-    ]) {
-      const source = pattern + suffix;
-      replace(tree, 4, deleteCount, insert);
-      tree = parser.parse(source, tree);
-      const root = tree.rootNode;
-      assert.equal(root.hasError, false, source);
-      compare(root, parser.parse(source).rootNode);
-      assert.deepEqual(
-        query
-          .captures(root)
-          .filter(({ node }) => node.startIndex === 3)
-          .map(({ name, node }) => [node.type, name]),
-        [[type, capture]],
-        source,
-      );
-    }
-  });
-
-  for (const { pattern, marker, type } of [
-    { pattern: "[[:digit:]]", marker: 8, type: "character_class" },
-    { pattern: "[[.ch.]]", marker: 5, type: "collating_symbol" },
-    { pattern: "[[=a=]]", marker: 4, type: "equivalence_class" },
-  ]) {
-    test(`${name} reclassifies and restores the delimiters of ${type}`, () => {
-      const parser = createParser(language);
-      const source = pattern + suffix;
-      let tree = parser.parse(source);
-      for (const index of [marker, marker + 1, marker + 2]) {
-        const edited = source.slice(0, index) + source.slice(index + 1);
-        replace(tree, index, 1, "");
-        tree = parser.parse(edited, tree);
-        assert.equal(tree.rootNode.hasError, false, edited);
-        compare(tree.rootNode, parser.parse(edited).rootNode);
-        assert.equal(tree.rootNode.descendantsOfType(type).length, 0);
-        if (suffix)
-          assert.equal(
-            tree.rootNode.descendantsOfType("bracket_expression").at(-1)?.text,
-            "[k]",
-          );
-        replace(tree, index, 0, pattern[index]);
-        tree = parser.parse(source, tree);
-        assert.equal(tree.rootNode.hasError, false);
-        compare(tree.rootNode, parser.parse(source).rootNode);
-        assert.equal(tree.rootNode.descendantsOfType(type).length, 1);
-      }
-    });
-  }
-}
-
-for (const { pattern, index } of [
-  { pattern: "[ab]", index: 2 },
-  { pattern: "[a-b]", index: 3 },
-  { pattern: "[[:digit:]]", index: 5 },
-  { pattern: "[[.ch.]]", index: 4 },
-  { pattern: "[[=a=]]", index: 4 },
-]) {
-  test(`a slash splits the POSIX glob set ${pattern} until removed`, () => {
-    const parser = createParser(posix_glob);
-    let tree = parser.parse(pattern);
-    const split = `${pattern.slice(0, index)}/${pattern.slice(index)}`;
-    for (const { source, deleteCount, insert, sets, components } of [
-      { source: split, deleteCount: 0, insert: "/", sets: 0, components: 2 },
-      { source: pattern, deleteCount: 1, insert: "", sets: 1, components: 1 },
-    ]) {
-      replace(tree, index, deleteCount, insert);
-      tree = parser.parse(source, tree);
-      const root = tree.rootNode;
-      assert.equal(root.hasError, false, source);
-      compare(root, parser.parse(source).rootNode);
-      assert.equal(root.descendantsOfType("bracket_expression").length, sets);
-      assert.equal(root.descendantsOfType("component").length, components);
-    }
-  });
-}
-
-test("POSIX glob bounds failed searches at slashes after edits at both ends", () => {
-  const parser = createParser(posix_glob);
-  const count = 128;
-  const prefix = "[[.x][a]/[[.ch.]]/".repeat(count);
-  const open = prefix + "[".repeat(count);
-  let tree = parser.parse(open);
-  for (const { source, startIndex, deleteCount, insert, sets } of [
-    {
-      source: `${open}]`,
-      startIndex: open.length,
-      deleteCount: 0,
-      insert: "]",
-      sets: 3 * count + 1,
-    },
-    {
-      source: `?${open}]`,
-      startIndex: 0,
-      deleteCount: 0,
-      insert: "?",
-      sets: 3 * count + 1,
-    },
-    {
-      source: `?${open}`,
-      startIndex: open.length + 1,
-      deleteCount: 1,
-      insert: "",
-      sets: 3 * count,
-    },
-  ]) {
-    replace(tree, startIndex, deleteCount, insert);
-    tree = parser.parse(source, tree);
-    const root = tree.rootNode;
-    assert.equal(root.hasError, false);
-    assert.equal(root.descendantsOfType("bracket_expression").length, sets);
-    compare(root, parser.parse(source).rootNode);
-  }
-});
-
-test("POSIX fnmatch revisits failed openers when the ends of a long pattern change", () => {
-  const parser = createParser(posix_fnmatch);
-  const count = 128;
-  const prefix = "dir/*?[a/b]".repeat(count);
-  const open = prefix + "[[.x][a]".repeat(count);
-  const closed = `${open}.]]`;
-  let tree = parser.parse(open);
-  for (const { source, startIndex, deleteCount, insert, sets } of [
-    {
-      source: closed,
-      startIndex: open.length,
-      deleteCount: 0,
-      insert: ".]]",
-      sets: count + 1,
-    },
-    {
-      source: `?${closed}`,
-      startIndex: 0,
-      deleteCount: 0,
-      insert: "?",
-      sets: count + 1,
-    },
-    {
-      source: `?${open}`,
-      startIndex: open.length + 1,
-      deleteCount: 3,
-      insert: "",
-      sets: 3 * count,
-    },
-  ]) {
-    replace(tree, startIndex, deleteCount, insert);
-    tree = parser.parse(source, tree);
-    assert.equal(tree.rootNode.hasError, false);
-    assert.equal(
-      tree.rootNode.descendantsOfType("bracket_expression").length,
-      sets,
-    );
-    compare(tree.rootNode, parser.parse(source).rootNode);
-  }
-});
-
 test("a final bracket closes the first unmatched opener in a long Python fnmatch pattern", () => {
   const parser = createParser(py_fnmatch);
   const count = 512;
@@ -518,31 +289,6 @@ test("a final bracket closes the first unmatched opener in a long Python fnmatch
     assert.equal(brackets.length, sets);
     if (insert) assert.equal(brackets.at(-1)?.startIndex, prefix.length);
     compare(tree.rootNode, parser.parse(source).rootNode);
-  }
-});
-
-test("the picomatch closing parenthesis controls the opener and captures across a nested list", () => {
-  const parser = createParser(picomatch);
-  const query = new Parser.Query(picomatch, picomatch.HIGHLIGHTS_QUERY);
-  function captures(root) {
-    return query
-      .captures(root)
-      .map(({ name, node }) => [name, node.startIndex, node.endIndex]);
-  }
-  let tree = parser.parse("@({a,b}|*)");
-  for (const { source, deleteCount, insert, groups } of [
-    { source: "@({a,b}|*", deleteCount: 1, insert: "", groups: 0 },
-    { source: "@({a,b}|*)", deleteCount: 0, insert: ")", groups: 1 },
-  ]) {
-    replace(tree, 9, deleteCount, insert);
-    tree = parser.parse(source, tree);
-    const root = tree.rootNode;
-    const fresh = parser.parse(source).rootNode;
-    assert.equal(root.hasError, false, source);
-    assert.equal(root.descendantsOfType("extglob").length, groups);
-    assert.equal(root.descendantsOfType("brace_list").length, 1);
-    compare(root, fresh);
-    assert.deepEqual(captures(root), captures(fresh));
   }
 });
 
@@ -651,7 +397,7 @@ for (const grammar of configuration.grammars) {
       );
     }
     const rows = fresh.join("\n");
-    if (name === "posix_fnmatch" || name === "py_fnmatch") {
+    if (name === "py_fnmatch") {
       assert.match(rows, /0:0 +- 0:4 +literal/);
     } else {
       assert.match(rows, /0:0 +- 0:3 +literal/);
@@ -671,14 +417,6 @@ for (const {
   insert,
   description,
 } of [
-  {
-    language: picomatch,
-    initial: '"*"',
-    startIndex: 2,
-    remove: '"',
-    insert: "",
-    description: "unclosed picomatch quote",
-  },
   {
     language: rs_globset,
     initial: "[abc]",
@@ -795,16 +533,6 @@ for (const {
   span,
 } of [
   {
-    name: "picomatch pattern",
-    language: picomatch,
-    source: '[\n"!(tmp)/**"]',
-    start: 3,
-    lineStart: 2,
-    pattern: "!(tmp)/**",
-    leaf: "extglob_operator",
-    span: [0, 1],
-  },
-  {
     name: "Python fnmatch pattern",
     language: py_fnmatch,
     source: '[\n"[/a]"]',
@@ -813,26 +541,6 @@ for (const {
     pattern: "[/a]",
     leaf: "set_character",
     span: [1, 2],
-  },
-  {
-    name: "POSIX fnmatch pattern",
-    language: posix_fnmatch,
-    source: '[\n"[[:digit:]]"]',
-    start: 3,
-    lineStart: 2,
-    pattern: "[[:digit:]]",
-    leaf: "class_name",
-    span: [3, 8],
-  },
-  {
-    name: "POSIX glob pathname",
-    language: posix_glob,
-    source: '[\n"[a/b]"]',
-    start: 3,
-    lineStart: 2,
-    pattern: "[a/b]",
-    leaf: "path_separator",
-    span: [2, 3],
   },
   {
     name: "Python glob pathname",
@@ -927,27 +635,6 @@ for (const { name, language, open, separator, close } of [
     name: "minimatch",
     language: minimatch,
     open: "@(",
-    separator: "|",
-    close: ")",
-  },
-  {
-    name: "picomatch",
-    language: picomatch,
-    open: "{",
-    separator: ",",
-    close: "}",
-  },
-  {
-    name: "picomatch",
-    language: picomatch,
-    open: "@(",
-    separator: "|",
-    close: ")",
-  },
-  {
-    name: "picomatch",
-    language: picomatch,
-    open: "(",
     separator: "|",
     close: ")",
   },

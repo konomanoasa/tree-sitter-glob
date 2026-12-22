@@ -1,9 +1,6 @@
 ==================
 Empty pattern has no synthetic component
 :language(minimatch)
-:language(picomatch)
-:language(posix_fnmatch)
-:language(posix_glob)
 :language(py_fnmatch)
 :language(py_glob)
 :language(rs_glob)
@@ -16,7 +13,6 @@ Empty pattern has no synthetic component
 
 ==================
 Fnmatch keeps a leading dot and slash in the literal before a question mark
-:language(posix_fnmatch)
 :language(py_fnmatch)
 :cst
 ==================
@@ -30,7 +26,6 @@ Fnmatch keeps a leading dot and slash in the literal before a question mark
 
 ==================
 Fnmatch reads every star separately on both sides of a slash
-:language(posix_fnmatch)
 :language(py_fnmatch)
 :cst
 ==================
@@ -43,63 +38,6 @@ Fnmatch reads every star separately on both sides of a slash
 0:2 - 0:3     literal `/`
 0:3 - 0:4     wildcard `*`
 0:4 - 0:7     literal `.py`
-
-==================
-POSIX fnmatch protects one character at a time and retains a lone trailing backslash
-:language(posix_fnmatch)
-:cst
-==================
-a/\*?**\\\界x\
----
-
-0:0  - 0:15   pattern
-0:0  - 0:2      literal `a/`
-0:2  - 0:4      escape `\\*`
-0:4  - 0:5      single_character `?`
-0:5  - 0:6      wildcard `*`
-0:6  - 0:7      wildcard `*`
-0:7  - 0:9      escape `\\\\`
-0:9  - 0:13     escape `\\界`
-0:13 - 0:15     literal `x\\`
-
-==================
-POSIX fnmatch keeps shell punctuation, consecutive slashes and line breaks together
-:language(posix_fnmatch)
-==================
-!x#{a,b}@(a) .a//b
- next
----
-
-(pattern
-  (literal))
-
-==================
-POSIX glob protects one character within a component and keeps a final backslash
-:language(posix_glob)
-:cst
-==================
-a\\/\界x\
----
-
-0:0  - 0:10   pattern
-0:0  - 0:3      component
-0:0  - 0:1        literal `a`
-0:1  - 0:3        escape `\\\\`
-0:3  - 0:4      path_separator `/`
-0:4  - 0:10     component
-0:4  - 0:8        escape `\\界`
-0:8  - 0:10       literal `x\\`
-
-==================
-POSIX glob keeps leading markers and shell punctuation in literal text
-:language(posix_glob)
-==================
-!x#{a,b}@(a)
----
-
-(pattern
-  (component
-    (literal)))
 
 ==================
 Fnmatch keeps consecutive slashes, whitespace and a backslash before a wildcard
@@ -141,8 +79,6 @@ A leading hash owns the rest of the pattern
 ==================
 Escaped leading marker and glob symbols keep their spelling
 :language(minimatch)
-:language(picomatch)
-:language(posix_glob)
 :language(rs_globset)
 ==================
 \!\*\?
@@ -157,8 +93,6 @@ Escaped leading marker and glob symbols keep their spelling
 ==================
 Empty portions and a trailing backslash survive
 :language(minimatch)
-:language(picomatch)
-:language(posix_glob)
 :language(py_glob)
 :language(rs_glob)
 ==================
@@ -177,7 +111,6 @@ Empty portions and a trailing backslash survive
 ==================
 Escaping cannot join two path portions
 :language(minimatch)
-:language(posix_glob)
 ==================
 a\/b
 ---
@@ -192,8 +125,6 @@ a\/b
 ==================
 Line breaks and spaces are ordinary text
 :language(minimatch)
-:language(picomatch)
-:language(posix_glob)
 :language(py_glob)
 :language(rs_glob)
 :language(rs_globset)
@@ -230,8 +161,6 @@ An empty license file pattern is incomplete
 ==================
 Letters, numbers, spaces and embedded dots stay in one literal
 :language(pep639_glob)
-:language(picomatch)
-:language(posix_glob)
 :language(py_glob)
 ==================
 A..B ９-é_Ⅰ.txt
@@ -273,36 +202,4 @@ A combining mark and tab are forbidden between letters
 :error
 ==================
 é́	界
----
-
-==================
-An initial hash and an ordinary plus stay in literal text
-:language(picomatch)
-==================
-#name/a+b/(a|b)*
----
-
-(pattern
-  (component
-    (literal))
-  (path_separator)
-  (component
-    (literal))
-  (path_separator)
-  (component
-    (group
-      alternative: (group_alternative
-        (component
-          (literal)))
-      alternative: (group_alternative
-        (component
-          (literal))))
-    (wildcard)))
-
-==================
-An incomplete quote requires recovery
-:language(picomatch)
-:error
-==================
-src/"*
 ---

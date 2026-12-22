@@ -1,11 +1,5 @@
 #if defined(TEST_PEP639_GLOB)
 #include "../pep639_glob/src/scanner.c"
-#elif defined(TEST_PICOMATCH)
-#include "../picomatch/src/scanner.c"
-#elif defined(TEST_POSIX_FNMATCH)
-#include "../posix_fnmatch/src/scanner.c"
-#elif defined(TEST_POSIX_GLOB)
-#include "../posix_glob/src/scanner.c"
 #elif defined(TEST_PY_FNMATCH)
 #include "../py_fnmatch/src/scanner.c"
 #elif defined(TEST_PY_GLOB)
@@ -71,17 +65,6 @@ static Input source(const char *text) {
   return source_with_length(text, strlen(text));
 }
 
-#if defined(TREE_SITTER_REUSE_ALLOCATOR) && \
-  (defined(TEST_MINIMATCH) || defined(TEST_PICOMATCH))
-static unsigned allocations;
-
-static void *limited_realloc(void *data, size_t size) {
-  if (allocations == 0) return NULL;
-  --allocations;
-  return realloc(data, size);
-}
-#endif
-
 #if defined(TEST_PEP639_GLOB)
 static void
 globstar_requires_a_whole_component_after_restoring_the_scanner(void) {
@@ -108,219 +91,6 @@ globstar_requires_a_whole_component_after_restoring_the_scanner(void) {
     component
   ));
   tree_sitter_pep639_glob_external_scanner_destroy(scanner);
-}
-#elif defined(TEST_PICOMATCH)
-static void nested_delimiters_leave_the_extglob_operator_at_one_byte(void) {
-  const bool valid[TOKEN_COUNT] = {
-    [EXTGLOB_OPERATOR] = true,
-    [NEGATION] = true,
-    [LITERAL] = true,
-  };
-  void *scanner = tree_sitter_picomatch_external_scanner_create();
-  Input input = source("!({a,b}|[)]|\")\")suffix");
-  assert(
-    tree_sitter_picomatch_external_scanner_scan(scanner, &input.lexer, valid)
-  );
-  assert(input.lexer.result_symbol == EXTGLOB_OPERATOR && input.end == 1);
-  assert(input.offset == input.length - strlen("suffix"));
-  char state[TREE_SITTER_SERIALIZATION_BUFFER_SIZE];
-  unsigned size =
-    tree_sitter_picomatch_external_scanner_serialize(scanner, state);
-  assert(size == 0);
-  tree_sitter_picomatch_external_scanner_destroy(scanner);
-  scanner = tree_sitter_picomatch_external_scanner_create();
-  tree_sitter_picomatch_external_scanner_deserialize(scanner, state, size);
-  input = source("!([)]|\")\"");
-  assert(
-    tree_sitter_picomatch_external_scanner_scan(scanner, &input.lexer, valid)
-  );
-  assert(input.lexer.result_symbol == LITERAL && input.end == 1);
-  tree_sitter_picomatch_external_scanner_destroy(scanner);
-}
-
-static void restored_scanner_checks_openers_beside_an_unclosed_one(void) {
-  const bool path[TOKEN_COUNT] = {[GROUP_OPEN] = true, [LITERAL] = true};
-  const bool alternative[TOKEN_COUNT] =
-    {[BRACE_OPEN] = true, [GROUP_OPEN] = true, [GROUP_LITERAL] = true};
-  void *scanner = tree_sitter_picomatch_external_scanner_create();
-  Input input = source("({(a))");
-  assert(
-    tree_sitter_picomatch_external_scanner_scan(scanner, &input.lexer, path)
-  );
-  assert(input.lexer.result_symbol == GROUP_OPEN && input.end == 1);
-  assert(input.offset == input.length);
-  char state[TREE_SITTER_SERIALIZATION_BUFFER_SIZE];
-  unsigned size =
-    tree_sitter_picomatch_external_scanner_serialize(scanner, state);
-  assert(size == 1);
-  tree_sitter_picomatch_external_scanner_destroy(scanner);
-  scanner = tree_sitter_picomatch_external_scanner_create();
-  tree_sitter_picomatch_external_scanner_deserialize(scanner, state, size);
-  input = source("{(a))");
-  assert(tree_sitter_picomatch_external_scanner_scan(
-    scanner,
-    &input.lexer,
-    alternative
-  ));
-  assert(input.lexer.result_symbol == GROUP_LITERAL && input.end == 1);
-  input = source("(a))");
-  assert(tree_sitter_picomatch_external_scanner_scan(
-    scanner,
-    &input.lexer,
-    alternative
-  ));
-  assert(input.lexer.result_symbol == GROUP_OPEN && input.end == 1);
-  input = source("a");
-  assert(
-    tree_sitter_picomatch_external_scanner_scan(scanner, &input.lexer, path)
-  );
-  assert(tree_sitter_picomatch_external_scanner_serialize(scanner, state) == 0);
-  tree_sitter_picomatch_external_scanner_destroy(scanner);
-}
-
-#ifdef TREE_SITTER_REUSE_ALLOCATOR
-static void failed_allocations_leave_the_scanner_usable(void) {
-  const bool path[TOKEN_COUNT] = {[GROUP_OPEN] = true, [LITERAL] = true};
-  const char *patterns[] = {"((((((((((((((((", "([(((((((((((((((("};
-  void *scanner = tree_sitter_picomatch_external_scanner_create();
-  for (size_t i = 0; i < sizeof(patterns) / sizeof(*patterns); ++i) {
-    for (unsigned limit = 0; limit < 4; ++limit) {
-      allocations = limit;
-      ts_current_realloc = limited_realloc;
-      Input input = source(patterns[i]);
-      tree_sitter_picomatch_external_scanner_scan(scanner, &input.lexer, path);
-      ts_current_realloc = realloc;
-      input = source("(a)");
-      assert(
-        tree_sitter_picomatch_external_scanner_scan(scanner, &input.lexer, path)
-      );
-      assert(input.lexer.result_symbol == GROUP_OPEN && input.end == 1);
-    }
-  }
-  tree_sitter_picomatch_external_scanner_destroy(scanner);
-}
-#endif
-#elif defined(TEST_POSIX_FNMATCH)
-static void posix_set_lookahead_preserves_later_candidates(void) {
-  const bool part[TOKEN_COUNT] = {
-    [LITERAL] = true,
-    [SET_OPEN] = true,
-  };
-  void *scanner = tree_sitter_posix_fnmatch_external_scanner_create();
-  Input input = source("[!][:X2:]/]x");
-  assert(
-    tree_sitter_posix_fnmatch_external_scanner_scan(scanner, &input.lexer, part)
-  );
-  assert(input.lexer.result_symbol == SET_OPEN);
-  assert(input.end == 1 && input.offset == 10);
-  input = source("[[[:digit:]");
-  assert(
-    tree_sitter_posix_fnmatch_external_scanner_scan(scanner, &input.lexer, part)
-  );
-  assert(input.lexer.result_symbol == LITERAL && input.end == 1);
-  assert(input.offset == input.length);
-  char state[TREE_SITTER_SERIALIZATION_BUFFER_SIZE];
-  unsigned size =
-    tree_sitter_posix_fnmatch_external_scanner_serialize(scanner, state);
-  assert(size > 0 && size <= sizeof(state));
-  tree_sitter_posix_fnmatch_external_scanner_destroy(scanner);
-  scanner = tree_sitter_posix_fnmatch_external_scanner_create();
-  tree_sitter_posix_fnmatch_external_scanner_deserialize(scanner, state, size);
-  input = source("[[:digit:]");
-  assert(
-    tree_sitter_posix_fnmatch_external_scanner_scan(scanner, &input.lexer, part)
-  );
-  assert(input.lexer.result_symbol == LITERAL && input.offset == 1);
-  input = source("[:digit:]");
-  assert(
-    tree_sitter_posix_fnmatch_external_scanner_scan(scanner, &input.lexer, part)
-  );
-  assert(input.lexer.result_symbol == SET_OPEN && input.end == 1);
-  tree_sitter_posix_fnmatch_external_scanner_deserialize(scanner, NULL, 0);
-  input = source("[[:digit:]]");
-  assert(
-    tree_sitter_posix_fnmatch_external_scanner_scan(scanner, &input.lexer, part)
-  );
-  assert(input.lexer.result_symbol == SET_OPEN && input.offset == 10);
-  tree_sitter_posix_fnmatch_external_scanner_destroy(scanner);
-}
-
-static void posix_escape_distinguishes_eof_from_nul(void) {
-  const bool part[TOKEN_COUNT] = {[LITERAL] = true, [ESCAPE] = true};
-  void *scanner = tree_sitter_posix_fnmatch_external_scanner_create();
-  Input input = source("\\");
-  assert(
-    tree_sitter_posix_fnmatch_external_scanner_scan(scanner, &input.lexer, part)
-  );
-  assert(input.lexer.result_symbol == LITERAL && input.offset == 1);
-  input = source_with_length("\\\0*", 3);
-  assert(!tree_sitter_posix_fnmatch_external_scanner_scan(
-    scanner,
-    &input.lexer,
-    part
-  ));
-  assert(input.offset == 1);
-  tree_sitter_posix_fnmatch_external_scanner_destroy(scanner);
-}
-#elif defined(TEST_POSIX_GLOB)
-static void posix_glob_limits_lookahead_to_the_current_component(void) {
-  const bool part[TOKEN_COUNT] = {
-    [LITERAL] = true,
-    [SET_OPEN] = true,
-    [PATH_SEPARATOR] = true,
-  };
-  const char *patterns[] = {
-    "[a/[b]",
-    "[a-/[b]",
-    "[[:di/[b]",
-    "[[.ab/[b]",
-    "[[=ab/[b]",
-    "[[[:digit:]/[b]",
-  };
-  for (size_t i = 0; i < sizeof(patterns) / sizeof(*patterns); ++i) {
-    void *scanner = tree_sitter_posix_glob_external_scanner_create();
-    Input input = source(patterns[i]);
-    assert(
-      tree_sitter_posix_glob_external_scanner_scan(scanner, &input.lexer, part)
-    );
-    assert(input.lexer.result_symbol == LITERAL && input.end == 1);
-    assert(input.offset == strcspn(patterns[i], "/"));
-    char state[TREE_SITTER_SERIALIZATION_BUFFER_SIZE];
-    unsigned size =
-      tree_sitter_posix_glob_external_scanner_serialize(scanner, state);
-    assert(size == 5);
-    tree_sitter_posix_glob_external_scanner_deserialize(scanner, state, size);
-    input = source("/[b]");
-    assert(
-      tree_sitter_posix_glob_external_scanner_scan(scanner, &input.lexer, part)
-    );
-    assert(input.lexer.result_symbol == PATH_SEPARATOR && input.offset == 1);
-    size = tree_sitter_posix_glob_external_scanner_serialize(scanner, state);
-    assert(size == 0);
-    tree_sitter_posix_glob_external_scanner_deserialize(scanner, state, size);
-    input = source("[b]");
-    assert(
-      tree_sitter_posix_glob_external_scanner_scan(scanner, &input.lexer, part)
-    );
-    assert(input.lexer.result_symbol == SET_OPEN && input.end == 1);
-    tree_sitter_posix_glob_external_scanner_destroy(scanner);
-  }
-}
-
-static void posix_glob_distinguishes_component_end_from_nul(void) {
-  const bool part[TOKEN_COUNT] = {[LITERAL] = true, [ESCAPE] = true};
-  void *scanner = tree_sitter_posix_glob_external_scanner_create();
-  Input input = source("\\/a");
-  assert(
-    tree_sitter_posix_glob_external_scanner_scan(scanner, &input.lexer, part)
-  );
-  assert(input.lexer.result_symbol == LITERAL && input.offset == 1);
-  input = source_with_length("\\\0/a", 4);
-  assert(
-    !tree_sitter_posix_glob_external_scanner_scan(scanner, &input.lexer, part)
-  );
-  assert(input.offset == 1);
-  tree_sitter_posix_glob_external_scanner_destroy(scanner);
 }
 #elif defined(TEST_PY_FNMATCH)
 static void fnmatch_set_lookahead_crosses_nul_and_slashes_once(void) {
@@ -517,6 +287,14 @@ static void group_previews_leave_only_the_opener_in_the_token(void) {
 }
 
 #ifdef TREE_SITTER_REUSE_ALLOCATOR
+static unsigned allocations;
+
+static void *limited_realloc(void *data, size_t size) {
+  if (allocations == 0) return NULL;
+  --allocations;
+  return realloc(data, size);
+}
+
 static void failed_allocations_reject_the_token(void) {
   const bool valid[TOKEN_COUNT] = {[LITERAL] = true, [LIST_OPEN] = true};
   char text[201] = "";
@@ -544,18 +322,6 @@ static void failed_allocations_reject_the_token(void) {
 int main(void) {
 #if defined(TEST_PEP639_GLOB)
   globstar_requires_a_whole_component_after_restoring_the_scanner();
-#elif defined(TEST_PICOMATCH)
-  nested_delimiters_leave_the_extglob_operator_at_one_byte();
-  restored_scanner_checks_openers_beside_an_unclosed_one();
-#ifdef TREE_SITTER_REUSE_ALLOCATOR
-  failed_allocations_leave_the_scanner_usable();
-#endif
-#elif defined(TEST_POSIX_FNMATCH)
-  posix_set_lookahead_preserves_later_candidates();
-  posix_escape_distinguishes_eof_from_nul();
-#elif defined(TEST_POSIX_GLOB)
-  posix_glob_limits_lookahead_to_the_current_component();
-  posix_glob_distinguishes_component_end_from_nul();
 #elif defined(TEST_PY_FNMATCH)
   fnmatch_set_lookahead_crosses_nul_and_slashes_once();
 #elif defined(TEST_PY_GLOB)

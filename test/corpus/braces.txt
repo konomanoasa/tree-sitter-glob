@@ -1,7 +1,6 @@
 ==================
 The extension list owns its comma and both named alternatives
 :language(minimatch)
-:language(picomatch)
 :language(rs_globset)
 ==================
 *.{rs,toml}
@@ -36,7 +35,6 @@ Literal-brace dialects keep the extension list in a single literal
 ==================
 Separators belong to the path that contains them
 :language(minimatch)
-:language(picomatch)
 :language(rs_globset)
 ==================
 {a,b/c}/d
@@ -62,7 +60,6 @@ Separators belong to the path that contains them
 ==================
 Empty and nested alternatives retain each separator
 :language(minimatch)
-:language(picomatch)
 :language(rs_globset)
 ==================
 {,{a,,}}
@@ -84,7 +81,6 @@ Empty and nested alternatives retain each separator
 ==================
 Balanced literal braces shield the outer delimiter
 :language(minimatch)
-:language(picomatch)
 ==================
 {a,{b}c,d}
 ---
@@ -256,7 +252,6 @@ Crossing extglob delimiters preserve the source alternatives
 ==================
 Escaped comma stays inside an alternative
 :language(minimatch)
-:language(picomatch)
 ==================
 {a\,b,c}
 ---
@@ -335,93 +330,6 @@ Slashes in literal braces split components and slashes inside choices stay in th
                       (component
                         (literal)))))
                 (literal)))))))))
-
-==================
-Braces without a comma keep the digits and dots as text
-:language(picomatch)
-==================
-{1..3}
----
-
-(pattern
-  (component
-    (literal_braces
-      (literal)
-      (component
-        (literal))
-      (literal))))
-
-==================
-Commas in a set or a group do not create brace alternatives
-:language(picomatch)
-==================
-{[,}]@(a,b)}
----
-
-(pattern
-  (component
-    (literal_braces
-      (literal)
-      (component
-        (bracket_expression
-          opening: (set_open)
-          (set_character)
-          (set_character))
-        (extglob
-          opening: (extglob_open
-            (extglob_operator))
-          alternative: (extglob_alternative
-            (component
-              (literal)))))
-      (literal))))
-
-==================
-An unmatched brace leaves the rest of the path active
-:language(picomatch)
-==================
-{a,b/**
----
-
-(pattern
-  (component
-    (literal))
-  (path_separator)
-  (component
-    (globstar)))
-
-==================
-An unmatched opening parenthesis is text in a brace list
-:language(picomatch)
-==================
-{a,(b}
----
-
-(pattern
-  (component
-    (brace_list
-      alternative: (brace_alternative
-        (component
-          (literal)))
-      (brace_separator)
-      alternative: (brace_alternative
-        (component
-          (literal))))))
-
-==================
-Crossed delimiters pair from the inside
-:language(picomatch)
-==================
-({)}
----
-
-(pattern
-  (component
-    (literal)
-    (literal_braces
-      (literal)
-      (component
-        (literal))
-      (literal))))
 
 ==================
 Alternatives own nested paths and recursive arms

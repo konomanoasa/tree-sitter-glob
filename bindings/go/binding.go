@@ -14,18 +14,6 @@ func LanguagePep639Glob() unsafe.Pointer {
 	return unsafe.Pointer(C.tree_sitter_pep639_glob())
 }
 
-func LanguagePicomatch() unsafe.Pointer {
-	return unsafe.Pointer(C.tree_sitter_picomatch())
-}
-
-func LanguagePosixFnmatch() unsafe.Pointer {
-	return unsafe.Pointer(C.tree_sitter_posix_fnmatch())
-}
-
-func LanguagePosixGlob() unsafe.Pointer {
-	return unsafe.Pointer(C.tree_sitter_posix_glob())
-}
-
 func LanguagePyFnmatch() unsafe.Pointer {
 	return unsafe.Pointer(C.tree_sitter_py_fnmatch())
 }

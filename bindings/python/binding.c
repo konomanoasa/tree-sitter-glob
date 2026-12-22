@@ -4,9 +4,6 @@
 
 const TSLanguage *tree_sitter_minimatch(void);
 const TSLanguage *tree_sitter_pep639_glob(void);
-const TSLanguage *tree_sitter_picomatch(void);
-const TSLanguage *tree_sitter_posix_fnmatch(void);
-const TSLanguage *tree_sitter_posix_glob(void);
 const TSLanguage *tree_sitter_py_fnmatch(void);
 const TSLanguage *tree_sitter_py_glob(void);
 const TSLanguage *tree_sitter_rs_glob(void);
@@ -27,36 +24,6 @@ static PyObject *language_pep639_glob(PyObject *self, PyObject *args) {
   (void)args;
   return PyCapsule_New(
     (void *)tree_sitter_pep639_glob(),
-    "tree_sitter.Language",
-    NULL
-  );
-}
-
-static PyObject *language_picomatch(PyObject *self, PyObject *args) {
-  (void)self;
-  (void)args;
-  return PyCapsule_New(
-    (void *)tree_sitter_picomatch(),
-    "tree_sitter.Language",
-    NULL
-  );
-}
-
-static PyObject *language_posix_fnmatch(PyObject *self, PyObject *args) {
-  (void)self;
-  (void)args;
-  return PyCapsule_New(
-    (void *)tree_sitter_posix_fnmatch(),
-    "tree_sitter.Language",
-    NULL
-  );
-}
-
-static PyObject *language_posix_glob(PyObject *self, PyObject *args) {
-  (void)self;
-  (void)args;
-  return PyCapsule_New(
-    (void *)tree_sitter_posix_glob(),
     "tree_sitter.Language",
     NULL
   );
@@ -111,18 +78,6 @@ static PyMethodDef methods[] = {
     language_pep639_glob,
     METH_NOARGS,
     "Return the pep639_glob language capsule."},
-  {"language_picomatch",
-    language_picomatch,
-    METH_NOARGS,
-    "Return the picomatch language capsule."},
-  {"language_posix_fnmatch",
-    language_posix_fnmatch,
-    METH_NOARGS,
-    "Return the posix_fnmatch language capsule."},
-  {"language_posix_glob",
-    language_posix_glob,
-    METH_NOARGS,
-    "Return the posix_glob language capsule."},
   {"language_py_fnmatch",
     language_py_fnmatch,
     METH_NOARGS,

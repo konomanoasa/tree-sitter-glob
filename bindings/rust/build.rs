@@ -10,16 +10,12 @@ fn main() {
   let grammars = [
     ("minimatch/src", "tree-sitter-minimatch"),
     ("pep639_glob/src", "tree-sitter-pep639-glob"),
-    ("picomatch/src", "tree-sitter-picomatch"),
-    ("posix_fnmatch/src", "tree-sitter-posix-fnmatch"),
-    ("posix_glob/src", "tree-sitter-posix-glob"),
     ("py_fnmatch/src", "tree-sitter-py-fnmatch"),
     ("py_glob/src", "tree-sitter-py-glob"),
     ("rs_glob/src", "tree-sitter-rs-glob"),
     ("rs_globset/src", "tree-sitter-rs-globset"),
   ];
   let headers = [
-    "common/posix/scanner.h",
     "common/python/scanner.h",
     "common/rust/scanner.h",
     "common/scanner.h",

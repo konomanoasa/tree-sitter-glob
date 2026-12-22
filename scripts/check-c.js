@@ -201,24 +201,10 @@ function main(args) {
   const { grammars } = configuration;
   const sources = [
     "bindings/c/tree_sitter/tree-sitter-glob.h",
-    "bindings/go/minimatch_parser.c",
-    "bindings/go/minimatch_scanner.c",
-    "bindings/go/pep639_glob_parser.c",
-    "bindings/go/pep639_glob_scanner.c",
-    "bindings/go/picomatch_parser.c",
-    "bindings/go/picomatch_scanner.c",
-    "bindings/go/posix_fnmatch_parser.c",
-    "bindings/go/posix_fnmatch_scanner.c",
-    "bindings/go/posix_glob_parser.c",
-    "bindings/go/posix_glob_scanner.c",
-    "bindings/go/py_fnmatch_parser.c",
-    "bindings/go/py_fnmatch_scanner.c",
-    "bindings/go/py_glob_parser.c",
-    "bindings/go/py_glob_scanner.c",
-    "bindings/go/rs_glob_parser.c",
-    "bindings/go/rs_glob_scanner.c",
-    "bindings/go/rs_globset_parser.c",
-    "bindings/go/rs_globset_scanner.c",
+    ...grammars.flatMap(({ name }) => [
+      `bindings/go/${name}_parser.c`,
+      `bindings/go/${name}_scanner.c`,
+    ]),
     "bindings/swift/glob.h",
     ...new Set(grammars.flatMap(scannerHeaders)),
     ...grammars.map(({ path }) => join(path, "src/scanner.c")),
@@ -266,12 +252,7 @@ function main(args) {
     const flags = scannerFlags(name, src);
     checkExternalTokenOrder(clang, scratch.path, src);
     for (const standard of ["c99", "c17"]) {
-      for (const allocator of [
-        "minimatch",
-        "picomatch",
-        "posix_fnmatch",
-        "posix_glob",
-      ].includes(name)
+      for (const allocator of name === "minimatch"
         ? [[], ["-DTREE_SITTER_REUSE_ALLOCATOR"]]
         : [[]]) {
         run(clang, [

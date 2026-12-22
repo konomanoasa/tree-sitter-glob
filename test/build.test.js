@@ -68,9 +68,6 @@ test("grammar names, scopes, paths and file types match the supported languages"
     [
       ["minimatch", "source.minimatch", "minimatch", undefined],
       ["pep639_glob", "source.pep639_glob", "pep639_glob", undefined],
-      ["picomatch", "source.picomatch", "picomatch", undefined],
-      ["posix_fnmatch", "source.posix_fnmatch", "posix_fnmatch", undefined],
-      ["posix_glob", "source.posix_glob", "posix_glob", undefined],
       ["py_fnmatch", "source.py_fnmatch", "py_fnmatch", undefined],
       ["py_glob", "source.py_glob", "py_glob", undefined],
       ["rs_glob", "source.rs_glob", "rs_glob", undefined],
@@ -81,7 +78,6 @@ test("grammar names, scopes, paths and file types match the supported languages"
 
 test("each dialect declares its injection name, query and shared dependencies", () => {
   const { grammars } = configuration;
-  const posix = ["common/posix/grammar.js", "common/posix/scanner.h"];
   const python = ["common/python/grammar.js", "common/python/scanner.h"];
   const rust = ["common/rust/scanner.h"];
   const shared = {
@@ -91,9 +87,6 @@ test("each dialect declares its injection name, query and shared dependencies", 
       "unicode/properties.json",
       "unicode/ranges.js",
     ],
-    picomatch: [],
-    posix_fnmatch: posix,
-    posix_glob: posix,
     py_fnmatch: python,
     py_glob: python,
     rs_glob: rust,

@@ -30,9 +30,6 @@ packages = [
     "tree_sitter_glob",
     "tree_sitter_glob.queries_minimatch",
     "tree_sitter_glob.queries_pep639_glob",
-    "tree_sitter_glob.queries_picomatch",
-    "tree_sitter_glob.queries_posix_fnmatch",
-    "tree_sitter_glob.queries_posix_glob",
     "tree_sitter_glob.queries_py_fnmatch",
     "tree_sitter_glob.queries_py_glob",
     "tree_sitter_glob.queries_rs_glob",
@@ -43,9 +40,6 @@ packages = [
 tree_sitter_glob = "bindings/python"
 "tree_sitter_glob.queries_minimatch" = "minimatch/queries"
 "tree_sitter_glob.queries_pep639_glob" = "pep639_glob/queries"
-"tree_sitter_glob.queries_picomatch" = "picomatch/queries"
-"tree_sitter_glob.queries_posix_fnmatch" = "posix_fnmatch/queries"
-"tree_sitter_glob.queries_posix_glob" = "posix_glob/queries"
 "tree_sitter_glob.queries_py_fnmatch" = "py_fnmatch/queries"
 "tree_sitter_glob.queries_py_glob" = "py_glob/queries"
 "tree_sitter_glob.queries_rs_glob" = "rs_glob/queries"
@@ -55,9 +49,6 @@ tree_sitter_glob = "bindings/python"
 tree_sitter_glob = ["*.pyi", "py.typed"]
 "tree_sitter_glob.queries_minimatch" = ["*.scm"]
 "tree_sitter_glob.queries_pep639_glob" = ["*.scm"]
-"tree_sitter_glob.queries_picomatch" = ["*.scm"]
-"tree_sitter_glob.queries_posix_fnmatch" = ["*.scm"]
-"tree_sitter_glob.queries_posix_glob" = ["*.scm"]
 "tree_sitter_glob.queries_py_fnmatch" = ["*.scm"]
 "tree_sitter_glob.queries_py_glob" = ["*.scm"]
 "tree_sitter_glob.queries_rs_glob" = ["*.scm"]
@@ -93,7 +84,6 @@ cache-keys = [
     { file = "LICENSE-UNICODE" },
     { file = "README.md" },
     { file = "bindings/python/*" },
-    { file = "common/posix/scanner.h" },
     { file = "common/python/scanner.h" },
     { file = "common/rust/scanner.h" },
     { file = "common/scanner.h" },
@@ -105,18 +95,6 @@ cache-keys = [
     { file = "pep639_glob/src/*.c" },
     { file = "pep639_glob/src/*.h" },
     { file = "pep639_glob/src/tree_sitter/*.h" },
-    { file = "picomatch/queries/*.scm" },
-    { file = "picomatch/src/*.c" },
-    { file = "picomatch/src/*.h" },
-    { file = "picomatch/src/tree_sitter/*.h" },
-    { file = "posix_fnmatch/queries/*.scm" },
-    { file = "posix_fnmatch/src/*.c" },
-    { file = "posix_fnmatch/src/*.h" },
-    { file = "posix_fnmatch/src/tree_sitter/*.h" },
-    { file = "posix_glob/queries/*.scm" },
-    { file = "posix_glob/src/*.c" },
-    { file = "posix_glob/src/*.h" },
-    { file = "posix_glob/src/tree_sitter/*.h" },
     { file = "py_fnmatch/queries/*.scm" },
     { file = "py_fnmatch/src/*.c" },
     { file = "py_fnmatch/src/*.h" },

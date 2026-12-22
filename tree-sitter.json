@@ -29,46 +29,6 @@
       ]
     },
     {
-      "name": "picomatch",
-      "title": "picomatch pattern",
-      "scope": "source.picomatch",
-      "path": "picomatch",
-      "injection-regex": "^picomatch$",
-      "highlights": "picomatch/queries/highlights.scm",
-      "external-files": [
-        "common/scanner.h",
-        "picomatch/src/tokens.h"
-      ]
-    },
-    {
-      "name": "posix_fnmatch",
-      "title": "POSIX fnmatch pattern",
-      "scope": "source.posix_fnmatch",
-      "path": "posix_fnmatch",
-      "injection-regex": "^posix_fnmatch$",
-      "highlights": "posix_fnmatch/queries/highlights.scm",
-      "external-files": [
-        "common/posix/grammar.js",
-        "common/posix/scanner.h",
-        "common/scanner.h",
-        "posix_fnmatch/src/tokens.h"
-      ]
-    },
-    {
-      "name": "posix_glob",
-      "title": "POSIX glob pattern",
-      "scope": "source.posix_glob",
-      "path": "posix_glob",
-      "injection-regex": "^posix_glob$",
-      "highlights": "posix_glob/queries/highlights.scm",
-      "external-files": [
-        "common/posix/grammar.js",
-        "common/posix/scanner.h",
-        "common/scanner.h",
-        "posix_glob/src/tokens.h"
-      ]
-    },
-    {
       "name": "py_fnmatch",
       "title": "Python fnmatch pattern",
       "scope": "source.py_fnmatch",

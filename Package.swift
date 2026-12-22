@@ -9,9 +9,6 @@ let testFiles = try FileManager.default.contentsOfDirectory(
 let parsers = [
   (name: "TreeSitterMinimatchParser", path: "minimatch"),
   (name: "TreeSitterPep639GlobParser", path: "pep639_glob"),
-  (name: "TreeSitterPicomatchParser", path: "picomatch"),
-  (name: "TreeSitterPosixFnmatchParser", path: "posix_fnmatch"),
-  (name: "TreeSitterPosixGlobParser", path: "posix_glob"),
   (name: "TreeSitterPyFnmatchParser", path: "py_fnmatch"),
   (name: "TreeSitterPyGlobParser", path: "py_glob"),
   (name: "TreeSitterRsGlobParser", path: "rs_glob"),

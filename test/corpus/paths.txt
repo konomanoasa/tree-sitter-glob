@@ -2,7 +2,6 @@
 Globstar occupies an entire component
 :language(minimatch)
 :language(pep639_glob)
-:language(picomatch)
 :language(py_glob)
 :language(rs_glob)
 :language(rs_globset)
@@ -25,8 +24,6 @@ dist/**/*.js
 Adjacent letters keep two stars in an ordinary component
 :language(minimatch)
 :language(pep639_glob)
-:language(picomatch)
-:language(posix_glob)
 :language(py_glob)
 :language(rs_globset)
 ==================
@@ -49,8 +46,6 @@ crates/**x/ok
 A workspace member may end in a wildcard component
 :language(minimatch)
 :language(pep639_glob)
-:language(picomatch)
-:language(posix_glob)
 :language(py_glob)
 :language(rs_glob)
 :language(rs_globset)
@@ -69,7 +64,6 @@ crates/*
 Recursive component and single-character wildcard retain their spelling
 :language(minimatch)
 :language(pep639_glob)
-:language(picomatch)
 :language(py_glob)
 :language(rs_glob)
 :language(rs_globset)
@@ -88,55 +82,6 @@ crates/**/lib?.rs
     (literal)
     (single_character)
     (literal)))
-
-==================
-POSIX glob keeps every separator in an absolute path without creating empty components
-:language(posix_glob)
-:cst
-==================
-/a//
----
-
-0:0 - 0:4   pattern
-0:0 - 0:1     path_separator `/`
-0:1 - 0:2     component
-0:1 - 0:2       literal `a`
-0:2 - 0:3     path_separator `/`
-0:3 - 0:4     path_separator `/`
-
-==================
-POSIX glob treats leading dots and parent components as literal text
-:language(posix_glob)
-==================
-./../.x
----
-
-(pattern
-  (component
-    (literal))
-  (path_separator)
-  (component
-    (literal))
-  (path_separator)
-  (component
-    (literal)))
-
-==================
-POSIX glob preserves both stars in a whole component as independent wildcards
-:language(posix_glob)
-:cst
-==================
-**/*.c
----
-
-0:0 - 0:6   pattern
-0:0 - 0:2     component
-0:0 - 0:1       wildcard `*`
-0:1 - 0:2       wildcard `*`
-0:2 - 0:3     path_separator `/`
-0:3 - 0:6     component
-0:3 - 0:4       wildcard `*`
-0:4 - 0:6       literal `.c`
 
 ==================
 A Python parent path keeps both separators outside the recursive stars
@@ -162,7 +107,6 @@ A Python parent path keeps both separators outside the recursive stars
 
 ==================
 Embedded stars and repeated trailing separators keep their own leaves
-:language(posix_glob)
 :language(py_glob)
 ==================
 /a**b//
@@ -222,7 +166,6 @@ A backslash cannot introduce a relative license path from the parent
 Three stars stay separate next to a recursive component
 :language(minimatch)
 :language(pep639_glob)
-:language(picomatch)
 :language(py_glob)
 :language(rs_globset)
 ==================
@@ -249,8 +192,6 @@ a/***/b
 ==================
 Dots can touch wildcards without denoting a parent component
 :language(pep639_glob)
-:language(picomatch)
-:language(posix_glob)
 :language(py_glob)
 ==================
 ..*/?../...
@@ -267,27 +208,6 @@ Dots can touch wildcards without denoting a parent component
   (path_separator)
   (component
     (literal)))
-
-==================
-Recursive stars exclude both adjacent separators
-:language(picomatch)
-:cst
-==================
-src/**/file?.*
----
-
-0:0  - 0:14   pattern
-0:0  - 0:3      component
-0:0  - 0:3        literal `src`
-0:3  - 0:4      path_separator `/`
-0:4  - 0:6      component
-0:4  - 0:6        globstar `**`
-0:6  - 0:7      path_separator `/`
-0:7  - 0:14     component
-0:7  - 0:11       literal `file`
-0:11 - 0:12       single_character `?`
-0:12 - 0:13       literal `.`
-0:13 - 0:14       wildcard `*`
 
 ==================
 Interior stars are individual wildcards between recursive components

@@ -3,9 +3,6 @@ import { test } from "node:test";
 import {
   minimatch,
   pep639_glob,
-  picomatch,
-  posix_fnmatch,
-  posix_glob,
   py_fnmatch,
   py_glob,
   rs_glob,
@@ -30,30 +27,6 @@ for (const { name, language, source, capture, expected } of [
     source: "LICENSE*",
     capture: "character.special",
     expected: [["wildcard", "*"]],
-  },
-  {
-    name: "picomatch",
-    language: picomatch,
-    source: "!(tmp)/**",
-    capture: "operator",
-    expected: [["extglob_operator", "!"]],
-  },
-  {
-    name: "posix_fnmatch",
-    language: posix_fnmatch,
-    source: "[[:digit:][.ch.]]",
-    capture: "character.special",
-    expected: [
-      ["class_name", "digit"],
-      ["collating_element", "ch"],
-    ],
-  },
-  {
-    name: "posix_glob",
-    language: posix_glob,
-    source: "src/[[:digit:]]",
-    capture: "character.special",
-    expected: [["class_name", "digit"]],
   },
   {
     name: "py_fnmatch",

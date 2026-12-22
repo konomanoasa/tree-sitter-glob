@@ -5,9 +5,6 @@ import { after, test } from "node:test";
 import {
   minimatch,
   pep639_glob,
-  picomatch,
-  posix_fnmatch,
-  posix_glob,
   py_fnmatch,
   py_glob,
   rs_glob,
@@ -64,110 +61,6 @@ test("set, brace and extglob delimiters keep their owning capture", () => {
   assert.deepEqual(
     query.captures(root).map(({ name, node }) => [name, node.text]),
     expected,
-  );
-});
-
-test("picomatch distinguishes quoted, escaped and active stars and their enclosing delimiters", () => {
-  const source = '!@("*"|\\*|*|{[,],x})';
-  const root = createParser(picomatch).parse(source).rootNode;
-  const query = new Parser.Query(picomatch, picomatch.HIGHLIGHTS_QUERY);
-  assert.equal(root.hasError, false);
-  assert.deepEqual(
-    query
-      .captures(root)
-      .map(({ name, node }) => [name, node.startIndex, node.endIndex]),
-    [
-      ["operator", 0, 1],
-      ["operator", 1, 2],
-      ["punctuation.bracket", 2, 3],
-      ["punctuation.delimiter", 3, 4],
-      ["string.special.path", 4, 5],
-      ["punctuation.delimiter", 5, 6],
-      ["operator", 6, 7],
-      ["string.escape", 7, 9],
-      ["operator", 9, 10],
-      ["character.special", 10, 11],
-      ["operator", 11, 12],
-      ["punctuation.bracket", 12, 13],
-      ["punctuation.bracket", 13, 14],
-      ["string.special.path", 14, 15],
-      ["punctuation.bracket", 15, 16],
-      ["punctuation.delimiter", 16, 17],
-      ["string.special.path", 17, 18],
-      ["punctuation.bracket", 18, 19],
-      ["punctuation.bracket", 19, 20],
-    ],
-  );
-});
-
-for (const [name, language] of Object.entries({ posix_fnmatch, posix_glob })) {
-  test(`${name} distinguishes escaped wildcards and the delimiters owned by each set element`, () => {
-    const source = ":.=\\**?[?][!0-9][[:digit:][.].][=a=]]";
-    const root = createParser(language).parse(source).rootNode;
-    const query = new Parser.Query(language, language.HIGHLIGHTS_QUERY);
-    assert.equal(root.hasError, false);
-    assert.deepEqual(
-      query
-        .captures(root)
-        .map(({ name, node }) => [name, node.startIndex, node.endIndex]),
-      [
-        ["string.special.path", 0, 3],
-        ["string.escape", 3, 5],
-        ["character.special", 5, 6],
-        ["character.special", 6, 7],
-        ["punctuation.bracket", 7, 8],
-        ["string.special.path", 8, 9],
-        ["punctuation.bracket", 9, 10],
-        ["punctuation.bracket", 10, 11],
-        ["operator", 11, 12],
-        ["string.special.path", 12, 13],
-        ["operator", 13, 14],
-        ["string.special.path", 14, 15],
-        ["punctuation.bracket", 15, 16],
-        ["punctuation.bracket", 16, 17],
-        ["punctuation.bracket", 17, 18],
-        ["punctuation.delimiter", 18, 19],
-        ["character.special", 19, 24],
-        ["punctuation.delimiter", 24, 25],
-        ["punctuation.bracket", 25, 26],
-        ["punctuation.bracket", 26, 27],
-        ["punctuation.delimiter", 27, 28],
-        ["character.special", 28, 29],
-        ["punctuation.delimiter", 29, 30],
-        ["punctuation.bracket", 30, 31],
-        ["punctuation.bracket", 31, 32],
-        ["punctuation.delimiter", 32, 33],
-        ["character.special", 33, 34],
-        ["punctuation.delimiter", 34, 35],
-        ["punctuation.bracket", 35, 36],
-        ["punctuation.bracket", 36, 37],
-      ],
-    );
-  });
-}
-
-test("POSIX glob separates slash captures from adjacent stars, escapes and unmatched brackets", () => {
-  const source = "**/\\*/[a/b]\\/\\\\/";
-  const root = createParser(posix_glob).parse(source).rootNode;
-  const query = new Parser.Query(posix_glob, posix_glob.HIGHLIGHTS_QUERY);
-  assert.equal(root.hasError, false);
-  assert.deepEqual(
-    query
-      .captures(root)
-      .map(({ name, node }) => [name, node.startIndex, node.endIndex]),
-    [
-      ["character.special", 0, 1],
-      ["character.special", 1, 2],
-      ["punctuation.delimiter", 2, 3],
-      ["string.escape", 3, 5],
-      ["punctuation.delimiter", 5, 6],
-      ["string.special.path", 6, 8],
-      ["punctuation.delimiter", 8, 9],
-      ["string.special.path", 9, 12],
-      ["punctuation.delimiter", 12, 13],
-      ["string.escape", 13, 15],
-      ["punctuation.delimiter", 15, 16],
-    ],
   );
 });
 
@@ -325,7 +218,6 @@ test("globset colors each POSIX class delimiter, escaped star and alternate at i
 });
 
 for (const { language, source } of [
-  { language: picomatch, source: 'src/"*' },
   { language: rs_glob, source: "[ab" },
   { language: rs_globset, source: "{a,b" },
   { language: rs_globset, source: "}[z-a]\\\\" },
@@ -393,21 +285,19 @@ test("minimatch recovery leaves an inserted list separator uncolored", () => {
     assert.ok(start < end);
 });
 
-for (const language of ["minimatch", "picomatch"]) {
-  test(`${language} recovery leaves undecodable bytes before an unclosed extglob uncolored`, () => {
-    for (const operator of ["*", "?"]) {
-      const input = Buffer.concat([
-        Buffer.from("a"),
-        Buffer.of(0xff),
-        Buffer.from(`${operator}(`),
-      ]);
-      for (const { start, end } of byteCaptures(language, input)) {
-        assert.ok(start < end);
-        assert.ok(end <= 1 || start >= 2);
-      }
+test("minimatch recovery leaves undecodable bytes before an unclosed extglob uncolored", () => {
+  for (const operator of ["*", "?"]) {
+    const input = Buffer.concat([
+      Buffer.from("a"),
+      Buffer.of(0xff),
+      Buffer.from(`${operator}(`),
+    ]);
+    for (const { start, end } of byteCaptures("minimatch", input)) {
+      assert.ok(start < end);
+      assert.ok(end <= 1 || start >= 2);
     }
-  });
-}
+  }
+});
 
 const captures = join(runner.directory, "captures.txt");
 const config = JSON.parse(readFileSync(".tsqueryrc.json", "utf8"));

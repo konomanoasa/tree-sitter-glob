@@ -20,30 +20,6 @@ final class TreeSitterGlobTests: XCTestCase {
       ranges: [NSRange(location: 7, length: 1)])
   }
 
-  func testPicomatchHighlightsOperator() throws {
-    try checkHighlights(
-      Language(language: tree_sitter_picomatch()), source: "!(tmp)/**",
-      resources: "TreeSitterPicomatchParser", capture: "operator",
-      ranges: [NSRange(location: 0, length: 1)])
-  }
-
-  func testPosixFnmatchHighlightsCharacterSpecial() throws {
-    try checkHighlights(
-      Language(language: tree_sitter_posix_fnmatch()),
-      source: "[[:digit:][.ch.]]", resources: "TreeSitterPosixFnmatchParser",
-      capture: "character.special",
-      ranges: [
-        NSRange(location: 3, length: 5), NSRange(location: 12, length: 2),
-      ])
-  }
-
-  func testPosixGlobHighlightsCharacterSpecial() throws {
-    try checkHighlights(
-      Language(language: tree_sitter_posix_glob()), source: "src/[[:digit:]]",
-      resources: "TreeSitterPosixGlobParser", capture: "character.special",
-      ranges: [NSRange(location: 7, length: 5)])
-  }
-
   func testPyFnmatchHighlightsStringSpecialPath() throws {
     try checkHighlights(
       Language(language: tree_sitter_py_fnmatch()), source: "src/[/]",

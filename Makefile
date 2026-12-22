@@ -12,7 +12,7 @@ PCLIBDIR ?= $(LIBDIR)/pkgconfig
 TS ?= tree-sitter
 
 BUILD := bindings/c/build
-GRAMMARS := minimatch pep639_glob picomatch posix_fnmatch posix_glob py_fnmatch py_glob rs_glob rs_globset
+GRAMMARS := minimatch pep639_glob py_fnmatch py_glob rs_glob rs_globset
 PARSERS := $(GRAMMARS:%=$(BUILD)/%_parser.o)
 SCANNERS := $(GRAMMARS:%=$(BUILD)/%_scanner.o)
 OBJECTS := $(PARSERS) $(SCANNERS)
@@ -48,13 +48,9 @@ $(BUILD):
 
 $(PARSERS): $(BUILD)/%_parser.o: %/src/parser.c %/src/tree_sitter/parser.h
 $(SCANNERS): $(BUILD)/%_scanner.o: %/src/scanner.c %/src/tokens.h %/src/tree_sitter/parser.h common/scanner.h
-$(BUILD)/posix_fnmatch_scanner.o $(BUILD)/posix_glob_scanner.o: common/posix/scanner.h
 $(BUILD)/py_fnmatch_scanner.o $(BUILD)/py_glob_scanner.o: common/python/scanner.h
 $(BUILD)/rs_glob_scanner.o $(BUILD)/rs_globset_scanner.o: common/rust/scanner.h
 $(BUILD)/minimatch_scanner.o: minimatch/src/tree_sitter/alloc.h
-$(BUILD)/picomatch_scanner.o: picomatch/src/tree_sitter/alloc.h
-$(BUILD)/posix_fnmatch_scanner.o: posix_fnmatch/src/tree_sitter/alloc.h
-$(BUILD)/posix_glob_scanner.o: posix_glob/src/tree_sitter/alloc.h
 
 $(OBJECTS): | $(BUILD)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -I$(dir $<) -c $< -o $@

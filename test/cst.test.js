@@ -7,17 +7,8 @@ import minimatchTypes from "../minimatch/src/node-types.json" with {
 import { configuration } from "../scripts/tree-sitter.js";
 import { createParser, parseUtf8, range } from "./support/parser.js";
 
-const {
-  minimatch,
-  pep639_glob,
-  picomatch,
-  posix_fnmatch,
-  posix_glob,
-  py_fnmatch,
-  py_glob,
-  rs_glob,
-  rs_globset,
-} = languages;
+const { minimatch, pep639_glob, py_fnmatch, py_glob, rs_glob, rs_globset } =
+  languages;
 
 for (const { name, language, source, row, lineStart, entries } of [
   {
@@ -40,41 +31,6 @@ for (const { name, language, source, row, lineStart, entries } of [
     entries: [
       { start: 28, pattern: "LICENSE" },
       { start: 39, pattern: "licenses/[a-z-]*" },
-    ],
-  },
-  {
-    name: "picomatch inputs",
-    language: picomatch,
-    source: '[\n"src/@(lib|test)/*.{js,ts}","!tmp/**"]',
-    row: 1,
-    lineStart: 2,
-    entries: [
-      { start: 3, pattern: "src/@(lib|test)/*.{js,ts}" },
-      { start: 31, pattern: "!tmp/**" },
-    ],
-  },
-  {
-    name: "POSIX fnmatch patterns",
-    language: posix_fnmatch,
-    source: '[\n"[[:digit:]]","[a*","b]"]',
-    row: 1,
-    lineStart: 2,
-    entries: [
-      { start: 3, pattern: "[[:digit:]]" },
-      { start: 17, pattern: "[a*" },
-      { start: 23, pattern: "b]" },
-    ],
-  },
-  {
-    name: "POSIX glob pathnames",
-    language: posix_glob,
-    source: '[\n"src/[[:digit:]]","[a","b]/[x]"]',
-    row: 1,
-    lineStart: 2,
-    entries: [
-      { start: 3, pattern: "src/[[:digit:]]" },
-      { start: 21, pattern: "[a" },
-      { start: 26, pattern: "b]/[x]" },
     ],
   },
   {
@@ -165,9 +121,6 @@ test("fresh parses of empty entries keep their distinct host positions", () => {
       positions: [18, 22],
       hasError: true,
     },
-    { language: picomatch, source: '["",""]', positions: [2, 5] },
-    { language: posix_fnmatch, source: '["",""]', positions: [2, 5] },
-    { language: posix_glob, source: '["",""]', positions: [2, 5] },
     { language: py_fnmatch, source: '["",""]', positions: [2, 5] },
     { language: py_glob, source: '["",""]', positions: [2, 5] },
     { language: rs_glob, source: `members = ["", '']`, positions: [12, 16] },
@@ -230,60 +183,36 @@ test("a BOM inside an injected package.json files entry belongs to its literal",
   );
 });
 
-const fieldCases = {
-  picomatch: [
-    { source: '""', type: "quoted", expected: ["opening", "closing"] },
-    {
-      source: '"a\\"b"',
-      type: "quoted",
-      expected: ["opening", undefined, undefined, undefined, "closing"],
-    },
-    {
-      source: "(a|b)",
-      type: "group",
-      expected: ["opening", "alternative", undefined, "alternative", "closing"],
-    },
-    {
-      source: "{x}",
-      type: "literal_braces",
-      expected: [undefined, undefined, undefined],
-    },
-  ],
-  minimatch: [
-    {
-      source: "{1..9..2}",
-      type: "brace_sequence",
-      expected: [
-        "opening",
-        "start",
-        "operator",
-        "end",
-        undefined,
-        "step",
-        "closing",
-      ],
-    },
-    {
-      source: "[{a,{b}}]",
-      type: "literal_braces",
-      expected: [undefined, undefined, undefined],
-    },
-  ],
-};
-
-for (const [name, language] of Object.entries({ picomatch, minimatch })) {
-  for (const { source, type, expected } of fieldCases[name]) {
-    test(`${name} ${type} in ${source} assigns fields in source order`, () => {
-      const root = createParser(language).parse(source).rootNode;
-      assert.equal(root.hasError, false);
-      const [node] = root.descendantsOfType(type);
-      assert.ok(node);
-      assert.deepEqual(
-        node.children.map((_, index) => node.fieldNameForChild(index)),
-        expected,
-      );
-    });
-  }
+for (const { source, type, expected } of [
+  {
+    source: "{1..9..2}",
+    type: "brace_sequence",
+    expected: [
+      "opening",
+      "start",
+      "operator",
+      "end",
+      undefined,
+      "step",
+      "closing",
+    ],
+  },
+  {
+    source: "[{a,{b}}]",
+    type: "literal_braces",
+    expected: [undefined, undefined, undefined],
+  },
+]) {
+  test(`minimatch ${type} in ${source} assigns fields in source order`, () => {
+    const root = createParser().parse(source).rootNode;
+    assert.equal(root.hasError, false);
+    const [node] = root.descendantsOfType(type);
+    assert.ok(node);
+    assert.deepEqual(
+      node.children.map((_, index) => node.fieldNameForChild(index)),
+      expected,
+    );
+  });
 }
 
 function leafText(node) {
@@ -311,15 +240,7 @@ for (const [name, language] of Object.entries(languages)) {
       { source: "*a𐐁b", leaves: ["*", "a𐐁b"] },
       { source: "[𐐀-𐐁]", leaves: ["[", "𐐀", "-", "𐐁", "]"] },
     ];
-    if (
-      [
-        "minimatch",
-        "picomatch",
-        "posix_fnmatch",
-        "posix_glob",
-        "rs_globset",
-      ].includes(name)
-    ) {
+    if (name === "minimatch" || name === "rs_globset") {
       cases.push({ source: "\\𐐁", leaves: ["\\𐐁"] });
     }
     for (const { source, leaves } of cases) {
@@ -340,9 +261,6 @@ for (const [name, language] of Object.entries(languages)) {
 
 for (const [name, language] of Object.entries({
   minimatch,
-  picomatch,
-  posix_fnmatch,
-  posix_glob,
   py_fnmatch,
   py_glob,
 })) {
@@ -353,13 +271,11 @@ for (const [name, language] of Object.entries({
   });
 }
 
-for (const [name, language] of Object.entries({ minimatch, picomatch })) {
-  test(`${name} separates an extglob operator from the opening parenthesis`, () => {
-    const root = createParser(language).parse("abc+def@(a|b)").rootNode;
-    assert.equal(root.hasError, false);
-    assert.deepEqual(leafText(root), ["abc+def", "@", "(", "a", "|", "b", ")"]);
-  });
-}
+test("minimatch separates an extglob operator from the opening parenthesis", () => {
+  const root = createParser().parse("abc+def@(a|b)").rootNode;
+  assert.equal(root.hasError, false);
+  assert.deepEqual(leafText(root), ["abc+def", "@", "(", "a", "|", "b", ")"]);
+});
 
 test("minimatch metadata requires children of components, alternatives and sets", () => {
   const nonempty = minimatchTypes
@@ -405,23 +321,6 @@ for (const grammar of configuration.grammars) {
     if (name === "pep639_glob") {
       for (const scalar of ["\0", "\uFFFD", "\uFEFF"])
         parseUtf8(grammar, Buffer.from(`a${scalar}b`), true);
-    } else if (name === "posix_fnmatch" || name === "posix_glob") {
-      for (const source of ["a\0b", "\\\0", "[a\0b]"])
-        parseUtf8(grammar, Buffer.from(source), true);
-      const rows = parseUtf8(
-        grammar,
-        Buffer.from("\uFEFFsrc\uFFFD\uFEFF*"),
-        false,
-      );
-      assert.deepEqual(
-        rows.map((line) => line.trim().split(/ +/).slice(0, 4)),
-        [
-          ["0:3", "-", "0:13", "pattern"],
-          ...(name === "posix_glob" ? [["0:3", "-", "0:13", "component"]] : []),
-          ["0:3", "-", "0:12", "literal"],
-          ["0:12", "-", "0:13", "wildcard"],
-        ],
-      );
     } else {
       const rows = parseUtf8(
         grammar,

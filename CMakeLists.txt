@@ -15,7 +15,7 @@ include(GNUInstallDirs)
 option(BUILD_SHARED_LIBS "Build shared libraries" ON)
 option(TREE_SITTER_REUSE_ALLOCATOR "Reuse the Tree-sitter allocator" OFF)
 
-set(grammars minimatch pep639_glob picomatch posix_fnmatch posix_glob py_fnmatch py_glob rs_glob rs_globset)
+set(grammars minimatch pep639_glob py_fnmatch py_glob rs_glob rs_globset)
 list(GET grammars 0 first)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS tree-sitter.json ${first}/src/parser.c)
 file(STRINGS ${first}/src/parser.c abi REGEX "^#define LANGUAGE_VERSION [0-9]+$")

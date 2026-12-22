@@ -18,9 +18,6 @@ func TestLanguagesParseGlobPatterns(t *testing.T) {
 	}{
 		{"minimatch", sitter.NewLanguage(grammar.LanguageMinimatch()), "dist/**/*.js", 5, "globstar", "**"},
 		{"pep639_glob", sitter.NewLanguage(grammar.LanguagePep639Glob()), "LICENSE*", 7, "wildcard", "*"},
-		{"picomatch", sitter.NewLanguage(grammar.LanguagePicomatch()), "!(tmp)/**", 0, "extglob_operator", "!"},
-		{"posix_fnmatch", sitter.NewLanguage(grammar.LanguagePosixFnmatch()), "[[:digit:][.ch.]]", 12, "collating_element", "ch"},
-		{"posix_glob", sitter.NewLanguage(grammar.LanguagePosixGlob()), "src/[[:digit:]]", 7, "class_name", "digit"},
 		{"py_fnmatch", sitter.NewLanguage(grammar.LanguagePyFnmatch()), "src/[/]", 5, "set_character", "/"},
 		{"py_glob", sitter.NewLanguage(grammar.LanguagePyGlob()), "../**/[!0-9].py", 7, "set_negation", "!"},
 		{"rs_glob", sitter.NewLanguage(grammar.LanguageRsGlob()), "crates/[?]", 8, "set_character", "?"},

@@ -9,9 +9,6 @@ extern "C" {
 
 const TSLanguage *tree_sitter_minimatch(void);
 const TSLanguage *tree_sitter_pep639_glob(void);
-const TSLanguage *tree_sitter_picomatch(void);
-const TSLanguage *tree_sitter_posix_fnmatch(void);
-const TSLanguage *tree_sitter_posix_glob(void);
 const TSLanguage *tree_sitter_py_fnmatch(void);
 const TSLanguage *tree_sitter_py_glob(void);
 const TSLanguage *tree_sitter_rs_glob(void);

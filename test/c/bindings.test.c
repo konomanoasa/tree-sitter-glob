@@ -71,7 +71,7 @@ static void check_language(
 }
 
 int main(int argc, char **argv) {
-  assert(argc == 10);
+  assert(argc == 7);
   check_language(
     tree_sitter_minimatch(),
     "minimatch",
@@ -87,53 +87,32 @@ int main(int argc, char **argv) {
     argv[2]
   );
   check_language(
-    tree_sitter_picomatch(),
-    "picomatch",
-    "!(tmp)/**",
-    "operator",
-    argv[3]
-  );
-  check_language(
-    tree_sitter_posix_fnmatch(),
-    "posix_fnmatch",
-    "[[:digit:][.ch.]]",
-    "character.special",
-    argv[4]
-  );
-  check_language(
-    tree_sitter_posix_glob(),
-    "posix_glob",
-    "src/[[:digit:]]",
-    "character.special",
-    argv[5]
-  );
-  check_language(
     tree_sitter_py_fnmatch(),
     "py_fnmatch",
     "src/[/]",
     "string.special.path",
-    argv[6]
+    argv[3]
   );
   check_language(
     tree_sitter_py_glob(),
     "py_glob",
     "../**/[!0-9].py",
     "operator",
-    argv[7]
+    argv[4]
   );
   check_language(
     tree_sitter_rs_glob(),
     "rs_glob",
     "crates/[?]",
     "string.special.path",
-    argv[8]
+    argv[5]
   );
   check_language(
     tree_sitter_rs_globset(),
     "rs_globset",
     "*.{rs,toml}",
     "punctuation.delimiter",
-    argv[9]
+    argv[6]
   );
   return 0;
 }

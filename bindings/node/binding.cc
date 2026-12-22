@@ -3,9 +3,6 @@
 struct TSLanguage;
 extern "C" const TSLanguage *tree_sitter_minimatch();
 extern "C" const TSLanguage *tree_sitter_pep639_glob();
-extern "C" const TSLanguage *tree_sitter_picomatch();
-extern "C" const TSLanguage *tree_sitter_posix_fnmatch();
-extern "C" const TSLanguage *tree_sitter_posix_glob();
 extern "C" const TSLanguage *tree_sitter_py_fnmatch();
 extern "C" const TSLanguage *tree_sitter_py_glob();
 extern "C" const TSLanguage *tree_sitter_rs_glob();
@@ -26,9 +23,6 @@ struct Grammar {
 constexpr Grammar grammars[] = {
   {"minimatch", tree_sitter_minimatch},
   {"pep639_glob", tree_sitter_pep639_glob},
-  {"picomatch", tree_sitter_picomatch},
-  {"posix_fnmatch", tree_sitter_posix_fnmatch},
-  {"posix_glob", tree_sitter_posix_glob},
   {"py_fnmatch", tree_sitter_py_fnmatch},
   {"py_glob", tree_sitter_py_glob},
   {"rs_glob", tree_sitter_rs_glob},

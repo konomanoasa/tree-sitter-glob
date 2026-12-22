@@ -41,16 +41,6 @@ CompileFlags:
 ---
 If:
   PathMatch:
-    - common/posix/scanner\.h
-CompileFlags:
-  Add:
-    - -I../../posix_fnmatch/src
-    - -include
-    - tokens.h
-
----
-If:
-  PathMatch:
     - common/python/scanner\.h
 CompileFlags:
   Add:

@@ -17,9 +17,6 @@ function language(name) {
 
 export const minimatch = language("minimatch");
 export const pep639_glob = language("pep639_glob");
-export const picomatch = language("picomatch");
-export const posix_fnmatch = language("posix_fnmatch");
-export const posix_glob = language("posix_glob");
 export const py_fnmatch = language("py_fnmatch");
 export const py_glob = language("py_glob");
 export const rs_glob = language("rs_glob");

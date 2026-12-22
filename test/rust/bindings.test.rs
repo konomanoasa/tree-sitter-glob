@@ -63,45 +63,6 @@ fn pep639_glob_parses_and_highlights_a_pattern() {
 }
 
 #[test]
-fn picomatch_parses_and_highlights_a_pattern() {
-  assert_binding(
-    "picomatch",
-    grammar::LANGUAGE_PICOMATCH.into(),
-    grammar::NODE_TYPES_PICOMATCH,
-    grammar::HIGHLIGHTS_QUERY_PICOMATCH,
-    "!(tmp)/**",
-    "operator",
-    &[("extglob_operator", "!")],
-  );
-}
-
-#[test]
-fn posix_fnmatch_parses_and_highlights_a_pattern() {
-  assert_binding(
-    "posix_fnmatch",
-    grammar::LANGUAGE_POSIX_FNMATCH.into(),
-    grammar::NODE_TYPES_POSIX_FNMATCH,
-    grammar::HIGHLIGHTS_QUERY_POSIX_FNMATCH,
-    "[[:digit:][.ch.]]",
-    "character.special",
-    &[("class_name", "digit"), ("collating_element", "ch")],
-  );
-}
-
-#[test]
-fn posix_glob_parses_and_highlights_a_pattern() {
-  assert_binding(
-    "posix_glob",
-    grammar::LANGUAGE_POSIX_GLOB.into(),
-    grammar::NODE_TYPES_POSIX_GLOB,
-    grammar::HIGHLIGHTS_QUERY_POSIX_GLOB,
-    "src/[[:digit:]]",
-    "character.special",
-    &[("class_name", "digit")],
-  );
-}
-
-#[test]
 fn py_fnmatch_parses_and_highlights_a_pattern() {
   assert_binding(
     "py_fnmatch",
