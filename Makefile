@@ -1,5 +1,5 @@
 NAME := tree-sitter-glob
-VERSION := 0.4.0
+VERSION := 0.4.1
 DESCRIPTION := Tree-sitter grammars for glob.
 HOMEPAGE_URL := https://github.com/konomanoasa/tree-sitter-glob
 
