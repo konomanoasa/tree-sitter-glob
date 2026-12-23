@@ -1,6 +1,6 @@
 {
   "name": "@konomanoasa/tree-sitter-glob",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Tree-sitter grammars for glob.",
   "license": "MIT",
   "repository": "git+https://github.com/konomanoasa/tree-sitter-glob.git",
