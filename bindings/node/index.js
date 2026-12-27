@@ -15,6 +15,7 @@ function language(name) {
   return result;
 }
 
+export const filter_pattern = language("filter_pattern");
 export const minimatch = language("minimatch");
 export const pep639_glob = language("pep639_glob");
 export const py_fnmatch = language("py_fnmatch");

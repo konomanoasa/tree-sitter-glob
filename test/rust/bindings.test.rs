@@ -37,6 +37,19 @@ fn assert_binding(
 }
 
 #[test]
+fn filter_pattern_parses_and_highlights_a_quantifier() {
+  assert_binding(
+    "filter_pattern",
+    grammar::LANGUAGE_FILTER_PATTERN.into(),
+    grammar::NODE_TYPES_FILTER_PATTERN,
+    grammar::HIGHLIGHTS_QUERY_FILTER_PATTERN,
+    "v2+",
+    "operator",
+    &[("quantifier", "+")],
+  );
+}
+
+#[test]
 fn minimatch_parses_and_highlights_a_pattern() {
   assert_binding(
     "minimatch",

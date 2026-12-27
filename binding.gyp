@@ -4,6 +4,8 @@
       "target_name": "tree_sitter_glob_binding",
       "sources": [
         "bindings/node/binding.cc",
+        "filter_pattern/src/parser.c",
+        "filter_pattern/src/scanner.c",
         "minimatch/src/parser.c",
         "minimatch/src/scanner.c",
         "pep639_glob/src/parser.c",
@@ -18,6 +20,7 @@
         "rs_globset/src/scanner.c"
       ],
       "include_dirs": [
+        "filter_pattern/src",
         "minimatch/src",
         "pep639_glob/src",
         "py_fnmatch/src",

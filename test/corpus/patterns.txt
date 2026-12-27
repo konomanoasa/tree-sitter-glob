@@ -1,5 +1,6 @@
 ==================
 Empty pattern has no synthetic component
+:language(filter_pattern)
 :language(minimatch)
 :language(py_fnmatch)
 :language(py_glob)
@@ -202,4 +203,75 @@ A combining mark and tab are forbidden between letters
 :error
 ==================
 é́	界
+---
+
+==================
+Workflow suffix operators bind to one literal character, set or escape
+:language(filter_pattern)
+==================
+*.jsx?/v[0-9]+/\*?
+---
+
+(pattern
+  (component
+    (wildcard)
+    (literal)
+    (repetition
+      operand: (literal)
+      quantifier: (quantifier)))
+  (path_separator)
+  (component
+    (literal)
+    (repetition
+      operand: (bracket_expression
+        opening: (set_open)
+        (character_range
+          start: (set_character)
+          operator: (range_operator)
+          end: (set_character)))
+      quantifier: (quantifier)))
+  (path_separator)
+  (component
+    (repetition
+      operand: (escape)
+      quantifier: (quantifier))))
+
+==================
+A workflow repetition needs a preceding operand
+:language(filter_pattern)
+:error
+==================
++
+---
+
+==================
+A wildcard cannot be quantified in a workflow filter
+:language(filter_pattern)
+:error
+==================
+*?
+---
+
+==================
+Workflow suffix operators cannot be stacked
+:language(filter_pattern)
+:error
+==================
+x++
+---
+
+==================
+A workflow escape needs a protected character
+:language(filter_pattern)
+:error
+==================
+name\
+---
+
+==================
+A workflow escape requires a metacharacter
+:language(filter_pattern)
+:error
+==================
+\q
 ---

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  filter_pattern,
   minimatch,
   pep639_glob,
   py_fnmatch,
@@ -38,6 +39,23 @@ function compare(actual, expected) {
     compare(actual.child(index), child);
   }
 }
+
+test("inserting and removing a workflow quantifier splits and rejoins a literal", () => {
+  const parser = createParser(filter_pattern);
+  let tree = parser.parse("file.jsx");
+  for (const suffix of ["?", ""]) {
+    replace(tree, 8, 1 - suffix.length, suffix);
+    const source = `file.jsx${suffix}`;
+    tree = parser.parse(source, tree);
+    const root = tree.rootNode;
+    compare(root, parser.parse(source).rootNode);
+    assert.equal(root.hasError, false);
+    assert.deepEqual(
+      root.descendantsOfType("literal").map((node) => node.text),
+      suffix ? ["file.js", "x"] : ["file.jsx"],
+    );
+  }
+});
 
 test("removing and restoring a negative endpoint sign preserves the digits", () => {
   const parser = createParser();
@@ -382,7 +400,7 @@ for (const grammar of configuration.grammars) {
   });
 
   test(`repairing UTF-8 continuation bytes restores ${name} literal and range boundaries`, () => {
-    const source = "あ/[a-𐐀]";
+    const source = name === "filter_pattern" ? "あ/abc𐐀+[a-z]" : "あ/[a-𐐀]";
     const fresh = parseUtf8(grammar, source, false);
     for (const edits of [
       ["2 1 x", "10 1 y", "0 3 あ", "7 4 𐐀"],
@@ -403,6 +421,11 @@ for (const grammar of configuration.grammars) {
       assert.match(rows, /0:0 +- 0:3 +literal/);
       assert.match(rows, /0:3 +- 0:4 +path_separator/);
     }
+    if (name === "filter_pattern") {
+      assert.match(rows, /0:7 +- 0:11 +operand: literal/);
+      assert.match(rows, /0:13 +- 0:16 +character_range/);
+      return;
+    }
     assert.match(rows, /0:4 +- 0:12 +bracket_expression/);
     assert.match(rows, /0:5 +- 0:11 +character_range/);
     assert.match(rows, /0:7 +- 0:11 +end: set_character/);
@@ -417,6 +440,14 @@ for (const {
   insert,
   description,
 } of [
+  {
+    language: filter_pattern,
+    initial: "v[0-9]+",
+    startIndex: 5,
+    remove: "]",
+    insert: "",
+    description: "unclosed quantified workflow set",
+  },
   {
     language: rs_globset,
     initial: "[abc]",

@@ -6,6 +6,10 @@ import "C"
 
 import "unsafe"
 
+func LanguageFilterPattern() unsafe.Pointer {
+	return unsafe.Pointer(C.tree_sitter_filter_pattern())
+}
+
 func LanguageMinimatch() unsafe.Pointer {
 	return unsafe.Pointer(C.tree_sitter_minimatch())
 }

@@ -127,6 +127,7 @@ for (const build of windows ? ["CMake"] : ["CMake", "Make"]) {
       ),
     );
     assert.deepEqual(run(binary, highlights, directory).trim().split(/\r?\n/), [
+      "filter_pattern: captured +",
       "minimatch: captured **",
       "minimatch: captured *",
       "pep639_glob: captured *",

@@ -673,3 +673,60 @@ A leading closing bracket starts a range after globset negation
         start: (set_character)
         operator: (range_operator)
         end: (set_character)))))
+
+==================
+Workflow sets preserve ranges and listed alphanumeric characters
+:language(filter_pattern)
+==================
+[z-aD-F15-9]
+---
+
+(pattern
+  (component
+    (bracket_expression
+      opening: (set_open)
+      (character_range
+        start: (set_character)
+        operator: (range_operator)
+        end: (set_character))
+      (character_range
+        start: (set_character)
+        operator: (range_operator)
+        end: (set_character))
+      (set_character)
+      (character_range
+        start: (set_character)
+        operator: (range_operator)
+        end: (set_character)))))
+
+==================
+A workflow range cannot cross ASCII letter classes
+:language(filter_pattern)
+:error
+==================
+[A-z]
+---
+
+==================
+A workflow set requires a member
+:language(filter_pattern)
+:error
+==================
+[]
+---
+
+==================
+A workflow set requires a closing bracket
+:language(filter_pattern)
+:error
+==================
+[a
+---
+
+==================
+A workflow set only lists ASCII alphanumeric members
+:language(filter_pattern)
+:error
+==================
+[é]
+---

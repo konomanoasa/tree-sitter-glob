@@ -1,6 +1,7 @@
 use tree_sitter_language::LanguageFn;
 
 unsafe extern "C" {
+  fn tree_sitter_filter_pattern() -> *const ();
   fn tree_sitter_minimatch() -> *const ();
   fn tree_sitter_pep639_glob() -> *const ();
   fn tree_sitter_py_fnmatch() -> *const ();
@@ -8,6 +9,13 @@ unsafe extern "C" {
   fn tree_sitter_rs_glob() -> *const ();
   fn tree_sitter_rs_globset() -> *const ();
 }
+
+pub const LANGUAGE_FILTER_PATTERN: LanguageFn =
+  unsafe { LanguageFn::from_raw(tree_sitter_filter_pattern) };
+pub const NODE_TYPES_FILTER_PATTERN: &str =
+  include_str!("../../filter_pattern/src/node-types.json");
+pub const HIGHLIGHTS_QUERY_FILTER_PATTERN: &str =
+  include_str!("../../queries/filter_pattern/highlights.scm");
 
 pub const LANGUAGE_MINIMATCH: LanguageFn =
   unsafe { LanguageFn::from_raw(tree_sitter_minimatch) };

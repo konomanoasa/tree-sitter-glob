@@ -1,4 +1,6 @@
-#if defined(TEST_PEP639_GLOB)
+#if defined(TEST_FILTER_PATTERN)
+#include "../filter_pattern/src/scanner.c"
+#elif defined(TEST_PEP639_GLOB)
 #include "../pep639_glob/src/scanner.c"
 #elif defined(TEST_PY_FNMATCH)
 #include "../py_fnmatch/src/scanner.c"
@@ -65,7 +67,18 @@ static Input source(const char *text) {
   return source_with_length(text, strlen(text));
 }
 
-#if defined(TEST_PEP639_GLOB)
+#if defined(TEST_FILTER_PATTERN)
+static void literal_lookahead_preserves_the_quantified_scalar(void) {
+  const bool valid[TOKEN_COUNT] = {[LITERAL] = true};
+  Input input = source("abc?");
+  assert(
+    tree_sitter_filter_pattern_external_scanner_scan(NULL, &input.lexer, valid)
+  );
+  assert(
+    input.lexer.result_symbol == LITERAL && input.end == 2 && input.offset == 3
+  );
+}
+#elif defined(TEST_PEP639_GLOB)
 static void
 globstar_requires_a_whole_component_after_restoring_the_scanner(void) {
   void *scanner = tree_sitter_pep639_glob_external_scanner_create();
@@ -320,7 +333,9 @@ static void failed_allocations_reject_the_token(void) {
 #endif
 
 int main(void) {
-#if defined(TEST_PEP639_GLOB)
+#if defined(TEST_FILTER_PATTERN)
+  literal_lookahead_preserves_the_quantified_scalar();
+#elif defined(TEST_PEP639_GLOB)
   globstar_requires_a_whole_component_after_restoring_the_scanner();
 #elif defined(TEST_PY_FNMATCH)
   fnmatch_set_lookahead_crosses_nul_and_slashes_once();

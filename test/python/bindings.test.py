@@ -10,6 +10,14 @@ class BindingsTest(unittest.TestCase):
     def test_each_grammar_exports_its_parser_and_highlights(self):
         cases = [
             (
+                "filter_pattern",
+                grammar.language_filter_pattern,
+                grammar.HIGHLIGHTS_QUERY_FILTER_PATTERN,
+                b"v2+",
+                "operator",
+                [("quantifier", b"+")],
+            ),
+            (
                 "minimatch",
                 grammar.language_minimatch,
                 grammar.HIGHLIGHTS_QUERY_MINIMATCH,

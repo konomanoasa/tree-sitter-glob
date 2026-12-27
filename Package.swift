@@ -16,6 +16,7 @@ let package = Package(
       name: "TreeSitterGlob",
       path: ".",
       sources: [
+        "filter_pattern/src/parser.c", "filter_pattern/src/scanner.c",
         "minimatch/src/parser.c", "minimatch/src/scanner.c",
         "pep639_glob/src/parser.c", "pep639_glob/src/scanner.c",
         "py_fnmatch/src/parser.c", "py_fnmatch/src/scanner.c",

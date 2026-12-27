@@ -1,6 +1,7 @@
 #include <napi.h>
 
 struct TSLanguage;
+extern "C" const TSLanguage *tree_sitter_filter_pattern();
 extern "C" const TSLanguage *tree_sitter_minimatch();
 extern "C" const TSLanguage *tree_sitter_pep639_glob();
 extern "C" const TSLanguage *tree_sitter_py_fnmatch();
@@ -21,6 +22,7 @@ struct Grammar {
 };
 
 constexpr Grammar grammars[] = {
+  {"filter_pattern", tree_sitter_filter_pattern},
   {"minimatch", tree_sitter_minimatch},
   {"pep639_glob", tree_sitter_pep639_glob},
   {"py_fnmatch", tree_sitter_py_fnmatch},

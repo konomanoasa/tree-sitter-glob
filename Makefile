@@ -12,7 +12,7 @@ PCLIBDIR ?= $(LIBDIR)/pkgconfig
 NODE ?= node
 
 BUILD := bindings/c/build
-GRAMMARS := minimatch pep639_glob py_fnmatch py_glob rs_glob rs_globset
+GRAMMARS := filter_pattern minimatch pep639_glob py_fnmatch py_glob rs_glob rs_globset
 PARSERS := $(GRAMMARS:%=$(BUILD)/%_parser.o)
 SCANNERS := $(GRAMMARS:%=$(BUILD)/%_scanner.o)
 OBJECTS := $(PARSERS) $(SCANNERS)

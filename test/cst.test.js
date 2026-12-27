@@ -7,10 +7,28 @@ import minimatchTypes from "../minimatch/src/node-types.json" with {
 import { configuration } from "../scripts/tree-sitter.js";
 import { createParser, parseUtf8, range } from "./support/parser.js";
 
-const { minimatch, pep639_glob, py_fnmatch, py_glob, rs_glob, rs_globset } =
-  languages;
+const {
+  filter_pattern,
+  minimatch,
+  pep639_glob,
+  py_fnmatch,
+  py_glob,
+  rs_glob,
+  rs_globset,
+} = languages;
 
 for (const { name, language, source, row, lineStart, entries } of [
+  {
+    name: "workflow path filters",
+    language: filter_pattern,
+    source: "on:\n  push:\n    paths: ['**/*.yaml', '!draft/**']",
+    row: 2,
+    lineStart: 12,
+    entries: [
+      { start: 25, pattern: "**/*.yaml" },
+      { start: 38, pattern: "!draft/**" },
+    ],
+  },
   {
     name: "package.json files",
     language: minimatch,
@@ -238,7 +256,9 @@ for (const [name, language] of Object.entries(languages)) {
     const parser = createParser(language);
     const cases = [
       { source: "*a𐐁b", leaves: ["*", "a𐐁b"] },
-      { source: "[𐐀-𐐁]", leaves: ["[", "𐐀", "-", "𐐁", "]"] },
+      name === "filter_pattern"
+        ? { source: "ab𐐁+", leaves: ["ab", "𐐁", "+"] }
+        : { source: "[𐐀-𐐁]", leaves: ["[", "𐐀", "-", "𐐁", "]"] },
     ];
     if (name === "minimatch" || name === "rs_globset") {
       cases.push({ source: "\\𐐁", leaves: ["\\𐐁"] });

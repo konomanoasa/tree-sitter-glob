@@ -228,3 +228,26 @@ Interior stars are individual wildcards between recursive components
   (path_separator)
   (component
     (globstar)))
+
+==================
+Workflow filters distinguish a leading exclusion and adjacent globstars
+:language(filter_pattern)
+==================
+!src!/**.yaml/***/!ok
+---
+
+(pattern
+  negation: (negation)
+  (component
+    (literal))
+  (path_separator)
+  (component
+    (globstar)
+    (literal))
+  (path_separator)
+  (component
+    (globstar)
+    (wildcard))
+  (path_separator)
+  (component
+    (literal)))

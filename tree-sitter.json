@@ -2,6 +2,18 @@
   "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/config.schema.json",
   "grammars": [
     {
+      "name": "filter_pattern",
+      "title": "GitHub Actions filter pattern",
+      "scope": "source.filter_pattern",
+      "path": "filter_pattern",
+      "injection-regex": "^filter_pattern$",
+      "highlights": "queries/filter_pattern/highlights.scm",
+      "external-files": [
+        "common/scanner.h",
+        "filter_pattern/src/tokens.h"
+      ]
+    },
+    {
       "name": "minimatch",
       "title": "minimatch pattern",
       "scope": "source.minimatch",

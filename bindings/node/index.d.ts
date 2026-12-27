@@ -4,6 +4,7 @@ type Grammar = Language & {
   HIGHLIGHTS_QUERY: string;
 };
 
+export declare const filter_pattern: Grammar;
 export declare const minimatch: Grammar;
 export declare const pep639_glob: Grammar;
 export declare const py_fnmatch: Grammar;

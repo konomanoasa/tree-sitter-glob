@@ -2,12 +2,23 @@
 
 #include "../../minimatch/src/tree_sitter/parser.h"
 
+const TSLanguage *tree_sitter_filter_pattern(void);
 const TSLanguage *tree_sitter_minimatch(void);
 const TSLanguage *tree_sitter_pep639_glob(void);
 const TSLanguage *tree_sitter_py_fnmatch(void);
 const TSLanguage *tree_sitter_py_glob(void);
 const TSLanguage *tree_sitter_rs_glob(void);
 const TSLanguage *tree_sitter_rs_globset(void);
+
+static PyObject *language_filter_pattern(PyObject *self, PyObject *args) {
+  (void)self;
+  (void)args;
+  return PyCapsule_New(
+    (void *)tree_sitter_filter_pattern(),
+    "tree_sitter.Language",
+    NULL
+  );
+}
 
 static PyObject *language_minimatch(PyObject *self, PyObject *args) {
   (void)self;
@@ -70,6 +81,10 @@ static PyObject *language_rs_globset(PyObject *self, PyObject *args) {
 }
 
 static PyMethodDef methods[] = {
+  {"language_filter_pattern",
+    language_filter_pattern,
+    METH_NOARGS,
+    "Return the filter_pattern language capsule."},
   {"language_minimatch",
     language_minimatch,
     METH_NOARGS,

@@ -66,6 +66,7 @@ test("grammar names, scopes, paths and file types match the supported languages"
       ],
     ),
     [
+      ["filter_pattern", "source.filter_pattern", "filter_pattern", undefined],
       ["minimatch", "source.minimatch", "minimatch", undefined],
       ["pep639_glob", "source.pep639_glob", "pep639_glob", undefined],
       ["py_fnmatch", "source.py_fnmatch", "py_fnmatch", undefined],
@@ -81,6 +82,7 @@ test("each dialect declares its injection name, query and shared dependencies", 
   const python = ["common/python/grammar.js", "common/python/scanner.h"];
   const rust = ["common/rust/scanner.h"];
   const shared = {
+    filter_pattern: [],
     minimatch: [],
     pep639_glob: [
       "unicode/characters.js",

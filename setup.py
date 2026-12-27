@@ -15,6 +15,8 @@ setup(
             "tree_sitter_glob.binding",
             sources=[
                 "bindings/python/binding.c",
+                "filter_pattern/src/parser.c",
+                "filter_pattern/src/scanner.c",
                 "minimatch/src/parser.c",
                 "minimatch/src/scanner.c",
                 "pep639_glob/src/parser.c",
@@ -29,6 +31,7 @@ setup(
                 "rs_globset/src/scanner.c",
             ],
             include_dirs=[
+                "filter_pattern/src",
                 "minimatch/src",
                 "pep639_glob/src",
                 "py_fnmatch/src",
@@ -40,6 +43,8 @@ setup(
                 "common/python/scanner.h",
                 "common/rust/scanner.h",
                 "common/scanner.h",
+                "filter_pattern/src/tokens.h",
+                "filter_pattern/src/tree_sitter/parser.h",
                 "minimatch/src/tokens.h",
                 "minimatch/src/tree_sitter/alloc.h",
                 "minimatch/src/tree_sitter/parser.h",

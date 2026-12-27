@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import {
+  filter_pattern,
   minimatch,
   pep639_glob,
   py_fnmatch,
@@ -16,6 +17,33 @@ import { createParser } from "./support/parser.js";
 
 const runner = createTreeSitter();
 after(() => runner.close());
+
+test("workflow operators and escaped punctuation retain their byte spans in ASCII patterns", () => {
+  const source = String.raw`!pkg/**.jsx?/\++`;
+  const root = createParser(filter_pattern).parse(source).rootNode;
+  assert.equal(root.hasError, false);
+  const query = new Parser.Query(
+    filter_pattern,
+    filter_pattern.HIGHLIGHTS_QUERY,
+  );
+  assert.deepEqual(
+    query
+      .captures(root)
+      .map(({ name, node }) => [name, node.startIndex, node.endIndex]),
+    [
+      ["operator", 0, 1],
+      ["string.special.path", 1, 4],
+      ["punctuation.delimiter", 4, 5],
+      ["character.special", 5, 7],
+      ["string.special.path", 7, 10],
+      ["string.special.path", 10, 11],
+      ["operator", 11, 12],
+      ["punctuation.delimiter", 12, 13],
+      ["string.escape", 13, 15],
+      ["operator", 15, 16],
+    ],
+  );
+});
 
 test("set, brace and extglob delimiters keep their owning capture", () => {
   const expected = [
@@ -218,6 +246,7 @@ test("globset colors each POSIX class delimiter, escaped star and alternate at i
 });
 
 for (const { language, source } of [
+  { language: filter_pattern, source: "v[0-9" },
   { language: rs_glob, source: "[ab" },
   { language: rs_globset, source: "{a,b" },
   { language: rs_globset, source: "}[z-a]\\\\" },

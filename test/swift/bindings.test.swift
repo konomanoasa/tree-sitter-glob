@@ -4,6 +4,13 @@ import TreeSitterGlob
 import XCTest
 
 final class TreeSitterGlobTests: XCTestCase {
+  func testFilterPatternHighlightsQuantifier() throws {
+    try checkHighlights(
+      Language(language: tree_sitter_filter_pattern()), source: "v2+",
+      grammar: "filter_pattern", capture: "operator",
+      ranges: [NSRange(location: 2, length: 1)])
+  }
+
   func testMinimatchHighlightsCharacterSpecial() throws {
     try checkHighlights(
       Language(language: tree_sitter_minimatch()), source: "dist/**/*.js",

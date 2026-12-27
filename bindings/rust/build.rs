@@ -8,6 +8,7 @@ fn main() {
   }
 
   let grammars = [
+    ("filter_pattern/src", "tree-sitter-filter-pattern"),
     ("minimatch/src", "tree-sitter-minimatch"),
     ("pep639_glob/src", "tree-sitter-pep639-glob"),
     ("py_fnmatch/src", "tree-sitter-py-fnmatch"),

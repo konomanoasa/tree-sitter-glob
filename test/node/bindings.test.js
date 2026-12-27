@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  filter_pattern,
   minimatch,
   pep639_glob,
   py_fnmatch,
@@ -11,6 +12,16 @@ import {
 import Parser from "tree-sitter";
 
 for (const { name, language, source, capture, expected } of [
+  {
+    name: "filter_pattern",
+    language: filter_pattern,
+    source: "v[0-9]+",
+    capture: "operator",
+    expected: [
+      ["range_operator", "-"],
+      ["quantifier", "+"],
+    ],
+  },
   {
     name: "minimatch",
     language: minimatch,

@@ -16,6 +16,7 @@ func TestLanguagesParseGlobPatterns(t *testing.T) {
 		kind     string
 		text     string
 	}{
+		{"filter_pattern", sitter.NewLanguage(grammar.LanguageFilterPattern()), "v2+", 2, "quantifier", "+"},
 		{"minimatch", sitter.NewLanguage(grammar.LanguageMinimatch()), "dist/**/*.js", 5, "globstar", "**"},
 		{"pep639_glob", sitter.NewLanguage(grammar.LanguagePep639Glob()), "LICENSE*", 7, "wildcard", "*"},
 		{"py_fnmatch", sitter.NewLanguage(grammar.LanguagePyFnmatch()), "src/[/]", 5, "set_character", "/"},

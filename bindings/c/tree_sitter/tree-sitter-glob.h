@@ -7,6 +7,7 @@ typedef struct TSLanguage TSLanguage;
 extern "C" {
 #endif
 
+const TSLanguage *tree_sitter_filter_pattern(void);
 const TSLanguage *tree_sitter_minimatch(void);
 const TSLanguage *tree_sitter_pep639_glob(void);
 const TSLanguage *tree_sitter_py_fnmatch(void);

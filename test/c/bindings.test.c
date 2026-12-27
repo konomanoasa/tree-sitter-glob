@@ -71,48 +71,55 @@ static void check_language(
 }
 
 int main(int argc, char **argv) {
-  assert(argc == 7);
+  assert(argc == 8);
+  check_language(
+    tree_sitter_filter_pattern(),
+    "filter_pattern",
+    "v2+",
+    "operator",
+    argv[1]
+  );
   check_language(
     tree_sitter_minimatch(),
     "minimatch",
     "dist/**/*.js",
     "character.special",
-    argv[1]
+    argv[2]
   );
   check_language(
     tree_sitter_pep639_glob(),
     "pep639_glob",
     "LICENSE*",
     "character.special",
-    argv[2]
+    argv[3]
   );
   check_language(
     tree_sitter_py_fnmatch(),
     "py_fnmatch",
     "src/[/]",
     "string.special.path",
-    argv[3]
+    argv[4]
   );
   check_language(
     tree_sitter_py_glob(),
     "py_glob",
     "../**/[!0-9].py",
     "operator",
-    argv[4]
+    argv[5]
   );
   check_language(
     tree_sitter_rs_glob(),
     "rs_glob",
     "crates/[?]",
     "string.special.path",
-    argv[5]
+    argv[6]
   );
   check_language(
     tree_sitter_rs_globset(),
     "rs_globset",
     "*.{rs,toml}",
     "punctuation.delimiter",
-    argv[6]
+    argv[7]
   );
   return 0;
 }

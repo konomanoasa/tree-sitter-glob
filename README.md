@@ -18,14 +18,15 @@ npm install @konomanoasa/tree-sitter-glob
 
 ## Grammars
 
-| Grammar ID    | Dialect                 |
-| ------------- | ----------------------- |
-| `minimatch`   | npm `minimatch`         |
-| `pep639_glob` | PyPA glob               |
-| `py_fnmatch`  | Python `fnmatch` module |
-| `py_glob`     | Python `glob` module    |
-| `rs_glob`     | Rust `glob` crate       |
-| `rs_globset`  | Rust `globset` crate    |
+| Grammar ID       | Dialect                       |
+| ---------------- | ----------------------------- |
+| `filter_pattern` | GitHub Actions filter pattern |
+| `minimatch`      | npm `minimatch`               |
+| `pep639_glob`    | PyPA glob                     |
+| `py_fnmatch`     | Python `fnmatch` module       |
+| `py_glob`        | Python `glob` module          |
+| `rs_glob`        | Rust `glob` crate             |
+| `rs_globset`     | Rust `globset` crate          |
 
 ## Development
 
@@ -36,6 +37,8 @@ npm test
 
 ## Specifications
 
+- [GitHub Actions filter patterns](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#filter-pattern-cheat-sheet)
+- [GitHub Actions workflow name filters](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onworkflow_runworkflows)
 - [minimatch 11.0.19](https://github.com/isaacs/minimatch/blob/v11.0.19/README.md)
 - [brace-expansion 5.1.6 API](https://github.com/juliangruber/brace-expansion/blob/v5.1.6/README.md#api)
 - [PyPA glob pattern syntax](https://packaging.python.org/en/latest/specifications/glob-patterns/#valid-glob-patterns)
