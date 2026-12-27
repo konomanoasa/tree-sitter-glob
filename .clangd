@@ -12,7 +12,6 @@ If:
 CompileFlags:
   Add:
     - -std=c17
-    - -xc
 
 ---
 If:
@@ -25,54 +24,10 @@ CompileFlags:
 ---
 If:
   PathMatch:
-    - '[^/]+/src/scanner\.c'
-CompileFlags:
-  Add:
-    - -I.
-
----
-If:
-  PathMatch:
-    - common/scanner\.h
-CompileFlags:
-  Add:
-    - -I../minimatch/src
-
----
-If:
-  PathMatch:
-    - common/python/scanner\.h
-CompileFlags:
-  Add:
-    - -I../../py_fnmatch/src
-    - -include
-    - tokens.h
-
----
-If:
-  PathMatch:
-    - common/rust/scanner\.h
-CompileFlags:
-  Add:
-    - -I../../rs_glob/src
-
----
-If:
-  PathMatch:
     - test/scanner\.test\.c
-CompileFlags:
-  Add:
-    - -DTEST_MINIMATCH
-    - -I../minimatch/src
-    - -ferror-limit=0
-
----
-If:
-  PathMatch:
     - bindings/go/.*scanner\.c
 CompileFlags:
   Add:
-    - -I../../minimatch/src
     - -ferror-limit=0
 
 ---
@@ -80,6 +35,5 @@ If:
   PathMatch:
     - bindings/node/.*\.cc
 CompileFlags:
-  CompilationDatabase: build/Release
   Add:
     - -std=c++17

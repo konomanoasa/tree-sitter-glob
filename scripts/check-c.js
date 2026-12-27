@@ -1,15 +1,14 @@
-import { spawnSync } from "node:child_process";
-import {
-  accessSync,
-  constants,
-  mkdtempDisposableSync,
-  readFileSync,
-  realpathSync,
-  statSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdtempDisposableSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { delimiter, dirname, isAbsolute, join } from "node:path";
+import { join } from "node:path";
+import {
+  configureClangd,
+  diagnosticTimeoutMs,
+  goSources,
+  llvmCommands,
+  run,
+  scannerFlags,
+} from "./configure-clangd.js";
 import {
   configuration,
   root,
@@ -17,7 +16,6 @@ import {
   tokenName,
 } from "./tree-sitter.js";
 
-const binding = "test/c/bindings.test.c";
 const contract = "test/scanner.test.c";
 const warnings = ["-Wall", "-Wextra", "-Werror", "-pedantic"];
 const sanitizer = [
@@ -28,71 +26,6 @@ const sanitizer = [
   "-fno-omit-frame-pointer",
 ];
 
-const commandTimeoutMs = 60_000;
-const diagnosticTimeoutMs = 180_000;
-const commandOutputLimitBytes = 64 * 1024 * 1024;
-
-function run(command, args, options = {}) {
-  const result = spawnSync(command, args, {
-    cwd: root,
-    encoding: "utf8",
-    timeout: commandTimeoutMs,
-    killSignal: "SIGKILL",
-    maxBuffer: commandOutputLimitBytes,
-    stdio: "inherit",
-    ...options,
-  });
-  if (result.error) {
-    throw new Error(`${command} ${args.join(" ")}: ${result.error.message}`, {
-      cause: result.error,
-    });
-  }
-  if (result.status !== 0) {
-    const diagnostics = (result.stderr || result.stdout || "").trim();
-    const outcome = result.signal
-      ? `terminated by ${result.signal}`
-      : `failed with status ${result.status}`;
-    throw new Error(
-      `${command} ${args.join(" ")} ${outcome}${diagnostics ? `\n${diagnostics}` : ""}`,
-    );
-  }
-  return result;
-}
-
-function executableCandidates(name) {
-  if (process.platform !== "win32") return [name];
-  const extensions = (process.env.PATHEXT ?? ".EXE;.CMD;.BAT")
-    .split(";")
-    .filter(Boolean)
-    .map((extension) => extension.toLowerCase());
-  if (extensions.some((extension) => name.toLowerCase().endsWith(extension)))
-    return [name];
-  return [name, ...extensions.map((extension) => name + extension)];
-}
-
-function isExecutable(path) {
-  try {
-    accessSync(path, constants.X_OK);
-    return statSync(path).isFile();
-  } catch {
-    return false;
-  }
-}
-
-function findExecutable(name, directories) {
-  if (isAbsolute(name) || name.includes("/") || name.includes("\\")) {
-    if (isExecutable(name)) return name;
-    throw new Error(`Cannot execute ${name}.`);
-  }
-  for (const directory of directories) {
-    for (const candidate of executableCandidates(name)) {
-      const path = join(directory, candidate);
-      if (isExecutable(path)) return path;
-    }
-  }
-  throw new Error(`Cannot find ${name} on PATH.`);
-}
-
 function versionMajor(command) {
   const version = run(command, ["--version"], { stdio: "pipe" }).stdout;
   const match = version.match(/version ([0-9]+)/);
@@ -101,51 +34,10 @@ function versionMajor(command) {
   return Number(match[1]);
 }
 
-function llvmCommands() {
-  if (process.platform === "darwin") {
-    const directory = "/opt/homebrew/opt/llvm/bin";
-    return {
-      clang: findExecutable(join(directory, "clang"), []),
-      clangd: findExecutable(join(directory, "clangd"), []),
-      clangFormat: findExecutable(join(directory, "clang-format"), []),
-    };
-  }
-  const directories = (process.env.PATH ?? "").split(delimiter);
-  const clangFormat = findExecutable(
-    process.env.CLANG_FORMAT ?? "clang-format",
-    directories,
-  );
-  const directory = dirname(realpathSync(clangFormat));
-  return {
-    clang: findExecutable(
-      process.env.CLANG ?? "clang",
-      process.env.CLANG === undefined ? [directory] : directories,
-    ),
-    clangd: findExecutable(
-      process.env.CLANGD ?? "clangd",
-      process.env.CLANGD === undefined ? [directory] : directories,
-    ),
-    clangFormat,
-  };
-}
-
 function checkDiagnostics(clang, clangd, sources) {
+  configureClangd(clang);
   for (const source of sources) {
-    const env = { ...process.env };
-    if (source === binding) {
-      const include = run(
-        "pkg-config",
-        ["--variable=includedir", "tree-sitter"],
-        {
-          stdio: "pipe",
-        },
-      ).stdout.trim();
-      env.CPATH = [join(root, "bindings/c"), include, env.CPATH]
-        .filter(Boolean)
-        .join(delimiter);
-    }
     run(clangd, ["--log=error", "--tweaks=", `--check=${source}`], {
-      env,
       timeout: diagnosticTimeoutMs,
     });
   }
@@ -161,10 +53,6 @@ function checkDiagnostics(clang, clangd, sources) {
     for (const header of scannerHeaders(grammar))
       run(clang, [...flags, "-xc-header", "-include", "tokens.h", header]);
   }
-}
-
-function scannerFlags(name, src) {
-  return [`-I${src}`, `-DTEST_${name.toUpperCase()}`];
 }
 
 function checkExternalTokenOrder(clang, directory, src) {
@@ -201,30 +89,17 @@ function main(args) {
   const { grammars } = configuration;
   const sources = [
     "bindings/c/tree_sitter/tree-sitter-glob.h",
-    ...grammars.flatMap(({ name }) => [
-      `bindings/go/${name}_parser.c`,
-      `bindings/go/${name}_scanner.c`,
-    ]),
+    ...goSources,
+    "bindings/node/binding.cc",
+    "bindings/python/binding.c",
     "bindings/swift/glob.h",
     ...new Set(grammars.flatMap(scannerHeaders)),
     ...grammars.map(({ path }) => join(path, "src/scanner.c")),
-    binding,
+    "test/c/bindings.test.c",
     contract,
   ];
   const testing = mode === "--test" || mode === "--sanitize";
-  const { clang, clangd, clangFormat } = testing
-    ? {
-        clang: findExecutable(
-          process.env.CC ??
-            (process.platform === "darwin"
-              ? "/opt/homebrew/opt/llvm/bin/clang"
-              : "clang"),
-          (process.env.PATH ?? "").split(delimiter),
-        ),
-        clangd: "",
-        clangFormat: "",
-      }
-    : llvmCommands();
+  const { clang, clangd, clangFormat } = llvmCommands(testing);
   if (
     !testing &&
     new Set([clang, clangd, clangFormat].map(versionMajor)).size !== 1
@@ -271,9 +146,11 @@ function main(args) {
   }
 }
 
-try {
-  main(process.argv.slice(2));
-} catch (error) {
-  console.error(error instanceof Error ? error.message : String(error));
-  process.exitCode = 1;
+if (import.meta.main) {
+  try {
+    main(process.argv.slice(2));
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exitCode = 1;
+  }
 }
