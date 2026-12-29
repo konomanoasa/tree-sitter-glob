@@ -60,7 +60,7 @@ test("grammar registrations match the supported languages", () => {
     {
       name: "filter_pattern",
       title: "GitHub Actions filter pattern",
-      scope: "source.filter_pattern",
+      scope: "source.glob.github.actions",
       path: "filter_pattern",
       "injection-regex": "^filter_pattern$",
       highlights: "filter_pattern/queries/highlights.scm",
@@ -69,7 +69,7 @@ test("grammar registrations match the supported languages", () => {
     {
       name: "minimatch",
       title: "npm minimatch",
-      scope: "source.minimatch",
+      scope: "source.glob.minimatch",
       path: "minimatch",
       "injection-regex": "^minimatch$",
       highlights: "minimatch/queries/highlights.scm",
@@ -78,7 +78,7 @@ test("grammar registrations match the supported languages", () => {
     {
       name: "pep639_glob",
       title: "PyPA glob",
-      scope: "source.pep639_glob",
+      scope: "source.glob.pypa",
       path: "pep639_glob",
       "injection-regex": "^pep639_glob$",
       highlights: "pep639_glob/queries/highlights.scm",
@@ -92,7 +92,7 @@ test("grammar registrations match the supported languages", () => {
     {
       name: "py_fnmatch",
       title: "Python fnmatch module",
-      scope: "source.py_fnmatch",
+      scope: "source.glob.python.fnmatch",
       path: "py_fnmatch",
       "injection-regex": "^py_fnmatch$",
       highlights: "py_fnmatch/queries/highlights.scm",
@@ -101,7 +101,7 @@ test("grammar registrations match the supported languages", () => {
     {
       name: "py_glob",
       title: "Python glob module",
-      scope: "source.py_glob",
+      scope: "source.glob.python.glob",
       path: "py_glob",
       "injection-regex": "^py_glob$",
       highlights: "py_glob/queries/highlights.scm",
@@ -110,7 +110,7 @@ test("grammar registrations match the supported languages", () => {
     {
       name: "rs_glob",
       title: "Rust glob crate",
-      scope: "source.rs_glob",
+      scope: "source.glob.rust.glob",
       path: "rs_glob",
       "injection-regex": "^rs_glob$",
       highlights: "rs_glob/queries/highlights.scm",
@@ -119,7 +119,7 @@ test("grammar registrations match the supported languages", () => {
     {
       name: "rs_globset",
       title: "Rust globset crate",
-      scope: "source.rs_globset",
+      scope: "source.glob.rust.globset",
       path: "rs_globset",
       "injection-regex": "^rs_globset$",
       highlights: "rs_globset/queries/highlights.scm",
