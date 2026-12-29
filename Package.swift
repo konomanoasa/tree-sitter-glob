@@ -24,9 +24,8 @@ let package = Package(
         "rs_glob/src/parser.c", "rs_glob/src/scanner.c",
         "rs_globset/src/parser.c", "rs_globset/src/scanner.c",
       ],
-      resources: [.copy("queries")],
-      publicHeadersPath: "bindings/swift",
-      cSettings: [.headerSearchPath("minimatch/src")]
+      resources: [.copy("bindings/swift/queries")],
+      publicHeadersPath: "bindings/swift"
     ),
     .testTarget(
       name: "TreeSitterGlobTests",

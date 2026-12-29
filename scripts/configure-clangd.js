@@ -15,10 +15,30 @@ const commandTimeoutMs = 60_000;
 export const diagnosticTimeoutMs = 180_000;
 const commandOutputLimitBytes = 64 * 1024 * 1024;
 
-export const goSources = grammars.flatMap(({ name }) => [
-  `bindings/go/${name}_parser.c`,
-  `bindings/go/${name}_scanner.c`,
-]);
+export const scannerContract = "test/scanner.test.c";
+
+export const variants = grammars.map((grammar) => {
+  const includeDirectory = join(root, grammar.path, "src");
+  const source = join(includeDirectory, "scanner.c");
+  const headers = grammar.externalFiles
+    .filter((file) => file.endsWith(".h") && !file.endsWith("/tokens.h"))
+    .map((file) => join(root, file));
+  return {
+    name: grammar.name,
+    includeDirectory,
+    source,
+    headers,
+    headerArguments: ["-xc-header"],
+    contractArguments: [
+      "-I",
+      includeDirectory,
+      `-DTEST_${grammar.name.toUpperCase()}`,
+    ],
+    reuseAllocator: [source, ...headers].some((file) =>
+      readFileSync(file, "utf8").includes("tree_sitter/alloc.h"),
+    ),
+  };
+});
 
 export function run(command, args, options = {}) {
   const result = spawnSync(command, args, {
@@ -171,41 +191,24 @@ function pythonBindingCommand(clang) {
   );
   const { include, platinclude } = JSON.parse(stdout);
   const includes = [...new Set([include, platinclude])];
-  return cCommand(clang, "bindings/python/binding.c", [
-    ...grammars.flatMap(({ path }) => ["-I", join(root, path, "src")]),
-    ...includes.flatMap((path) => ["-I", path]),
-  ]);
-}
-
-export function scannerFlags(name, src) {
-  return [`-I${src}`, `-DTEST_${name.toUpperCase()}`];
+  return cCommand(
+    clang,
+    "bindings/python/binding.c",
+    includes.flatMap((path) => ["-I", path]),
+  );
 }
 
 export function configureClangd(clang) {
-  const sharedIncludes = ["-I", "minimatch/src"];
+  const variant = variants.find(({ name }) => name === "minimatch");
+  if (!variant) throw new Error("Missing representative grammar for clangd.");
   const commands = [
     ...readCommands(configureCBinding()),
     nodeBindingCommand(),
     pythonBindingCommand(clang),
-    ...goSources.map((file) => cCommand(clang, file, sharedIncludes)),
-    cCommand(clang, "common/scanner.h", ["-xc-header", ...sharedIncludes]),
-    cCommand(clang, "common/python/scanner.h", [
-      "-xc-header",
-      "-I",
-      "py_fnmatch/src",
-      "-include",
-      "tokens.h",
-    ]),
-    cCommand(clang, "common/rust/scanner.h", [
-      "-xc-header",
-      "-I",
-      "rs_glob/src",
-    ]),
-    cCommand(
-      clang,
-      "test/scanner.test.c",
-      scannerFlags("minimatch", "minimatch/src"),
+    ...variant.headers.map((file) =>
+      cCommand(clang, file, variant.headerArguments),
     ),
+    cCommand(clang, scannerContract, variant.contractArguments),
   ];
   writeFileSync(
     join(root, "compile_commands.json"),

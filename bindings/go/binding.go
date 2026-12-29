@@ -1,6 +1,6 @@
 package tree_sitter_glob
 
-// #cgo CFLAGS: -std=c17 -I${SRCDIR}/../../minimatch/src
+// #cgo CFLAGS: -std=c17
 // #include "../c/tree_sitter/tree-sitter-glob.h"
 import "C"
 

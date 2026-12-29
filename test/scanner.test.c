@@ -1,20 +1,7 @@
-#if defined(TEST_FILTER_PATTERN)
-#include "../filter_pattern/src/scanner.c"
-#elif defined(TEST_PEP639_GLOB)
-#include "../pep639_glob/src/scanner.c"
-#elif defined(TEST_PY_FNMATCH)
-#include "../py_fnmatch/src/scanner.c"
-#elif defined(TEST_PY_GLOB)
-#include "../py_glob/src/scanner.c"
-#elif defined(TEST_RS_GLOB)
-#include "../rs_glob/src/scanner.c"
-#elif defined(TEST_RS_GLOBSET)
-#include "../rs_globset/src/scanner.c"
-#else
-#include "../minimatch/src/scanner.c"
-#endif
 #include <assert.h>
 #include <string.h>
+
+#include "tree_sitter/parser.h"
 
 #ifdef TREE_SITTER_REUSE_ALLOCATOR
 #include <stdlib.h>
@@ -66,6 +53,22 @@ static Input source_with_length(const char *text, size_t length) {
 static Input source(const char *text) {
   return source_with_length(text, strlen(text));
 }
+
+#if defined(TEST_FILTER_PATTERN)
+#include "../filter_pattern/src/scanner.c"
+#elif defined(TEST_PEP639_GLOB)
+#include "../pep639_glob/src/scanner.c"
+#elif defined(TEST_PY_FNMATCH)
+#include "../py_fnmatch/src/scanner.c"
+#elif defined(TEST_PY_GLOB)
+#include "../py_glob/src/scanner.c"
+#elif defined(TEST_RS_GLOB)
+#include "../rs_glob/src/scanner.c"
+#elif defined(TEST_RS_GLOBSET)
+#include "../rs_globset/src/scanner.c"
+#else
+#include "../minimatch/src/scanner.c"
+#endif
 
 #if defined(TEST_FILTER_PATTERN)
 static void literal_lookahead_preserves_the_quantified_scalar(void) {

@@ -1,8 +1,23 @@
 import assert from "node:assert/strict";
 import { after } from "node:test";
-import { minimatch } from "@konomanoasa/tree-sitter-glob";
 import Parser from "tree-sitter";
+import { minimatch } from "../../bindings/node/index.js";
 import { buildParser, createTreeSitter } from "../../scripts/tree-sitter.js";
+
+export function createParser(language = minimatch) {
+  const parser = new Parser();
+  parser.setLanguage(language);
+  return parser;
+}
+
+export function range(startIndex, endIndex, row = 0, lineStart = 0) {
+  return {
+    startIndex,
+    endIndex,
+    startPosition: { row, column: startIndex - lineStart },
+    endPosition: { row, column: endIndex - lineStart },
+  };
+}
 
 const runner = createTreeSitter();
 after(() => runner.close());
@@ -27,6 +42,7 @@ export function parseUtf8(grammar, input, hasError, edits = []) {
     { input },
   );
   assert.ifError(result.error);
+  assert.equal(result.signal, null);
   assert.equal(
     result.status,
     hasError ? 1 : 0,
@@ -41,19 +57,4 @@ export function parseUtf8(grammar, input, hasError, edits = []) {
     hasError,
   );
   return rows;
-}
-
-export function createParser(language = minimatch) {
-  const parser = new Parser();
-  parser.setLanguage(language);
-  return parser;
-}
-
-export function range(startIndex, endIndex, row = 0, lineStart = 0) {
-  return {
-    startIndex,
-    endIndex,
-    startPosition: { row, column: startIndex - lineStart },
-    endPosition: { row, column: endIndex - lineStart },
-  };
 }

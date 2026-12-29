@@ -11,10 +11,10 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, normalize } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { copyGrammarFiles } from "../scripts/tree-sitter.js";
+import { copyFiles, createTreeSitter } from "../scripts/tree-sitter.js";
 import {
   assertLicenses,
   configuration,
@@ -55,61 +55,88 @@ test("npm metadata matches the grammar, lockfile and license", {
   });
 });
 
-test("grammar names, scopes, paths and file types match the supported languages", () => {
-  assert.deepEqual(
-    configuration.grammars.map(
-      ({ name, scope, path, "file-types": fileTypes }) => [
-        name,
-        scope,
-        path,
-        fileTypes,
+test("grammar registrations match the supported languages", () => {
+  assert.deepEqual(configuration.grammars, [
+    {
+      name: "filter_pattern",
+      title: "GitHub Actions filter pattern",
+      scope: "source.filter_pattern",
+      path: "filter_pattern",
+      "injection-regex": "^filter_pattern$",
+      highlights: "filter_pattern/queries/highlights.scm",
+      "external-files": ["filter_pattern/src/tokens.h"],
+    },
+    {
+      name: "minimatch",
+      title: "npm minimatch",
+      scope: "source.minimatch",
+      path: "minimatch",
+      "injection-regex": "^minimatch$",
+      highlights: "minimatch/queries/highlights.scm",
+      "external-files": ["minimatch/src/tokens.h"],
+    },
+    {
+      name: "pep639_glob",
+      title: "PyPA glob",
+      scope: "source.pep639_glob",
+      path: "pep639_glob",
+      "injection-regex": "^pep639_glob$",
+      highlights: "pep639_glob/queries/highlights.scm",
+      "external-files": [
+        "pep639_glob/src/tokens.h",
+        "unicode/characters.js",
+        "unicode/properties.json",
+        "unicode/ranges.js",
       ],
-    ),
-    [
-      ["filter_pattern", "source.filter_pattern", "filter_pattern", undefined],
-      ["minimatch", "source.minimatch", "minimatch", undefined],
-      ["pep639_glob", "source.pep639_glob", "pep639_glob", undefined],
-      ["py_fnmatch", "source.py_fnmatch", "py_fnmatch", undefined],
-      ["py_glob", "source.py_glob", "py_glob", undefined],
-      ["rs_glob", "source.rs_glob", "rs_glob", undefined],
-      ["rs_globset", "source.rs_globset", "rs_globset", undefined],
-    ],
-  );
+    },
+    {
+      name: "py_fnmatch",
+      title: "Python fnmatch module",
+      scope: "source.py_fnmatch",
+      path: "py_fnmatch",
+      "injection-regex": "^py_fnmatch$",
+      highlights: "py_fnmatch/queries/highlights.scm",
+      "external-files": ["py_fnmatch/src/tokens.h"],
+    },
+    {
+      name: "py_glob",
+      title: "Python glob module",
+      scope: "source.py_glob",
+      path: "py_glob",
+      "injection-regex": "^py_glob$",
+      highlights: "py_glob/queries/highlights.scm",
+      "external-files": ["py_glob/src/tokens.h"],
+    },
+    {
+      name: "rs_glob",
+      title: "Rust glob crate",
+      scope: "source.rs_glob",
+      path: "rs_glob",
+      "injection-regex": "^rs_glob$",
+      highlights: "rs_glob/queries/highlights.scm",
+      "external-files": ["rs_glob/src/tokens.h"],
+    },
+    {
+      name: "rs_globset",
+      title: "Rust globset crate",
+      scope: "source.rs_globset",
+      path: "rs_globset",
+      "injection-regex": "^rs_globset$",
+      highlights: "rs_globset/queries/highlights.scm",
+      "external-files": ["rs_globset/src/tokens.h"],
+    },
+  ]);
 });
 
-test("each dialect declares its injection name, query and shared dependencies", () => {
-  const { grammars } = configuration;
-  const python = ["common/python/grammar.js", "common/python/scanner.h"];
-  const rust = ["common/rust/scanner.h"];
-  const shared = {
-    filter_pattern: [],
-    minimatch: [],
-    pep639_glob: [
-      "unicode/characters.js",
-      "unicode/properties.json",
-      "unicode/ranges.js",
-    ],
-    py_fnmatch: python,
-    py_glob: python,
-    rs_glob: rust,
-    rs_globset: rust,
-  };
-  const names = Object.keys(shared);
-  assert.deepEqual(
-    grammars.map(({ name }) => name),
-    names,
-  );
-  for (const grammar of grammars) {
-    assert.equal(grammar.highlights, `queries/${grammar.name}/highlights.scm`);
+test("each grammar has its own highlight query and matching Swift resource", () => {
+  for (const { name, highlights } of configuration.grammars) {
     assert.deepEqual(
-      grammar["external-files"],
-      [
-        "common/scanner.h",
-        ...shared[grammar.name],
-        `${grammar.path}/src/tokens.h`,
-      ].sort(),
+      readFileSync(
+        join(root, "bindings/swift/queries", name, "highlights.scm"),
+      ),
+      readFileSync(join(root, highlights)),
+      name,
     );
-    assert.equal(grammar["injection-regex"], `^${grammar.name}$`);
   }
 });
 
@@ -122,27 +149,59 @@ function checkGenerated(directory, expectedStatus) {
   ).stderr;
 }
 
-test("generation reports stale and missing files without rewriting them", {
+test("generation reports changes and missing files without rewriting them", {
   skip: !referencePlatform,
 }, () => {
   const cache = join(root, "node_modules", ".cache");
   mkdirSync(cache, { recursive: true });
   using scratch = mkdtempDisposableSync(join(cache, "generated-check-"));
   const directory = scratch.path;
-  copyGrammarFiles(directory, "scripts");
-
+  const { grammars } = configuration;
+  copyFiles(
+    [
+      "bindings/swift/queries",
+      "package.json",
+      "scripts",
+      "tree-sitter.json",
+      ...grammars.flatMap(({ path, highlights, "external-files": files }) => [
+        join(path, "grammar.js"),
+        join(path, "src"),
+        highlights,
+        ...files,
+      ]),
+    ],
+    directory,
+  );
   checkGenerated(directory, 0);
 
-  const staleFiles = configuration.grammars.flatMap(({ path }) =>
-    ["node-types.json", "tokens.h"].map((file) => join(path, "src", file)),
-  );
-  const missingFiles = configuration.grammars.map(({ path }) =>
+  const headers = [
+    "filter_pattern/src/tokens.h",
+    "minimatch/src/tokens.h",
+    "pep639_glob/src/tokens.h",
+    "py_fnmatch/src/tokens.h",
+    "py_glob/src/tokens.h",
+    "rs_glob/src/tokens.h",
+    "rs_globset/src/tokens.h",
+  ].map((file) => normalize(file));
+  const staleFiles = [
+    ...headers,
+    ...grammars.map(({ path }) => join(path, "src", "node-types.json")),
+  ];
+  const missingFiles = grammars.map(({ path }) =>
     join(path, "src", "parser.c"),
   );
+  const swift = join("bindings", "swift", "queries");
+  const [first, second] = grammars;
+  staleFiles.push(join(swift, first.name, "highlights.scm"));
+  missingFiles.push(join(swift, second.name, "highlights.scm"));
+  const extra = join(swift, "extra.scm");
+  writeFileSync(join(directory, extra), "(unexpected)\n");
   for (const file of staleFiles) appendFileSync(join(directory, file), "\n");
   for (const file of missingFiles) rmSync(join(directory, file));
 
   const diagnostic = checkGenerated(directory, 1);
+  assert.ok(diagnostic.includes(extra), diagnostic);
+  assert.ok(existsSync(join(directory, extra)));
   for (const file of staleFiles) {
     assert.ok(diagnostic.includes(file), diagnostic);
     assert.equal(
@@ -155,6 +214,20 @@ test("generation reports stale and missing files without rewriting them", {
     assert.equal(existsSync(join(directory, file)), false);
   }
 });
+
+for (const args of [
+  ["test", "--update"],
+  ["t", "-u"],
+  ["test", "-ru"],
+]) {
+  test(`${args.join(" ")} rejects corpus updates`, () => {
+    using runner = createTreeSitter();
+    assert.throws(
+      () => runner.run(args, { cwd: runner.directory }),
+      /Corpus updates are disabled/,
+    );
+  });
+}
 
 for (const fixture of [
   {
@@ -266,7 +339,7 @@ test("fuzz-all fails when a corpus tree differs from its expectation", () => {
   );
 });
 
-test("npm archives reproduce all generated files for every grammar", () => {
+test("npm archives reproduce all generated files", () => {
   using scratch = mkdtempDisposableSync(join(tmpdir(), "grammar-dist-"));
   const directory = scratch.path;
   const source = unpackNpmArchive(directory);

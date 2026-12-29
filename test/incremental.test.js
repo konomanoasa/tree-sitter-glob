@@ -10,7 +10,7 @@ import {
   rs_globset,
 } from "@konomanoasa/tree-sitter-glob";
 import Parser from "tree-sitter";
-import { configuration } from "../scripts/tree-sitter.js";
+import { grammars } from "../scripts/tree-sitter.js";
 import { createParser, parseUtf8, range } from "./support/parser.js";
 
 function replace(tree, startIndex, deleteCount, insert) {
@@ -389,7 +389,7 @@ test("quoting and restoring a globset comma updates its alternatives and capture
   }
 });
 
-for (const grammar of configuration.grammars) {
+for (const grammar of grammars) {
   const { name } = grammar;
   test(`replacing an undecodable byte restores the same ${name} leaves as fresh UTF-8 parsing`, () => {
     const broken = Buffer.from([0x5b, 0xff, 0x5d, 0x2a]);

@@ -28,16 +28,34 @@ build-backend = "setuptools.build_meta"
 include-package-data = false
 packages = [
     "tree_sitter_glob",
-    "tree_sitter_glob.queries",
+    "tree_sitter_glob.queries.filter_pattern",
+    "tree_sitter_glob.queries.minimatch",
+    "tree_sitter_glob.queries.pep639_glob",
+    "tree_sitter_glob.queries.py_fnmatch",
+    "tree_sitter_glob.queries.py_glob",
+    "tree_sitter_glob.queries.rs_glob",
+    "tree_sitter_glob.queries.rs_globset",
 ]
 
 [tool.setuptools.package-dir]
 tree_sitter_glob = "bindings/python"
-"tree_sitter_glob.queries" = "queries"
+"tree_sitter_glob.queries.filter_pattern" = "filter_pattern/queries"
+"tree_sitter_glob.queries.minimatch" = "minimatch/queries"
+"tree_sitter_glob.queries.pep639_glob" = "pep639_glob/queries"
+"tree_sitter_glob.queries.py_fnmatch" = "py_fnmatch/queries"
+"tree_sitter_glob.queries.py_glob" = "py_glob/queries"
+"tree_sitter_glob.queries.rs_glob" = "rs_glob/queries"
+"tree_sitter_glob.queries.rs_globset" = "rs_globset/queries"
 
 [tool.setuptools.package-data]
 tree_sitter_glob = ["*.pyi", "py.typed"]
-"tree_sitter_glob.queries" = ["*/*.scm"]
+"tree_sitter_glob.queries.filter_pattern" = ["*.scm"]
+"tree_sitter_glob.queries.minimatch" = ["*.scm"]
+"tree_sitter_glob.queries.pep639_glob" = ["*.scm"]
+"tree_sitter_glob.queries.py_fnmatch" = ["*.scm"]
+"tree_sitter_glob.queries.py_glob" = ["*.scm"]
+"tree_sitter_glob.queries.rs_glob" = ["*.scm"]
+"tree_sitter_glob.queries.rs_globset" = ["*.scm"]
 
 [tool.poe]
 executor.type = "simple"
@@ -69,29 +87,32 @@ cache-keys = [
     { file = "LICENSE-UNICODE" },
     { file = "README.md" },
     { file = "bindings/python/*" },
-    { file = "common/python/scanner.h" },
-    { file = "common/rust/scanner.h" },
-    { file = "common/scanner.h" },
+    { file = "filter_pattern/queries/*.scm" },
     { file = "filter_pattern/src/*.c" },
     { file = "filter_pattern/src/*.h" },
     { file = "filter_pattern/src/tree_sitter/*.h" },
+    { file = "minimatch/queries/*.scm" },
     { file = "minimatch/src/*.c" },
     { file = "minimatch/src/*.h" },
     { file = "minimatch/src/tree_sitter/*.h" },
+    { file = "pep639_glob/queries/*.scm" },
     { file = "pep639_glob/src/*.c" },
     { file = "pep639_glob/src/*.h" },
     { file = "pep639_glob/src/tree_sitter/*.h" },
+    { file = "py_fnmatch/queries/*.scm" },
     { file = "py_fnmatch/src/*.c" },
     { file = "py_fnmatch/src/*.h" },
     { file = "py_fnmatch/src/tree_sitter/*.h" },
+    { file = "py_glob/queries/*.scm" },
     { file = "py_glob/src/*.c" },
     { file = "py_glob/src/*.h" },
     { file = "py_glob/src/tree_sitter/*.h" },
     { file = "pyproject.toml" },
-    { file = "queries/*/*.scm" },
+    { file = "rs_glob/queries/*.scm" },
     { file = "rs_glob/src/*.c" },
     { file = "rs_glob/src/*.h" },
     { file = "rs_glob/src/tree_sitter/*.h" },
+    { file = "rs_globset/queries/*.scm" },
     { file = "rs_globset/src/*.c" },
     { file = "rs_globset/src/*.h" },
     { file = "rs_globset/src/tree_sitter/*.h" },

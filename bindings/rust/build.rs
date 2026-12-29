@@ -16,24 +16,14 @@ fn main() {
     ("rs_glob/src", "tree-sitter-rs-glob"),
     ("rs_globset/src", "tree-sitter-rs-globset"),
   ];
-  let headers = [
-    "common/python/scanner.h",
-    "common/rust/scanner.h",
-    "common/scanner.h",
-  ];
-  for path in grammars
-    .iter()
-    .map(|&(directory, _)| directory)
-    .chain(headers)
-  {
-    println!("cargo::rerun-if-changed={path}");
+  for (directory, _) in grammars {
+    println!("cargo::rerun-if-changed={directory}");
   }
 
   for (directory, library) in grammars {
     let directory = Path::new(directory);
     build
       .clone()
-      .include(directory)
       .files([directory.join("parser.c"), directory.join("scanner.c")])
       .compile(library);
   }

@@ -1,6 +1,6 @@
 #include <Python.h>
 
-#include "../../minimatch/src/tree_sitter/parser.h"
+typedef struct TSLanguage TSLanguage;
 
 const TSLanguage *tree_sitter_filter_pattern(void);
 const TSLanguage *tree_sitter_minimatch(void);

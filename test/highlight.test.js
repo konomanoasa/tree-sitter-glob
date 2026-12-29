@@ -12,7 +12,7 @@ import {
   rs_globset,
 } from "@konomanoasa/tree-sitter-glob";
 import Parser from "tree-sitter";
-import { configuration, createTreeSitter } from "../scripts/tree-sitter.js";
+import { createTreeSitter, grammars } from "../scripts/tree-sitter.js";
 import { createParser } from "./support/parser.js";
 
 const runner = createTreeSitter();
@@ -272,7 +272,7 @@ function byteCaptures(language, input) {
       "--grammar-path",
       language,
       "--captures",
-      `queries/${language}/highlights.scm`,
+      `${language}/queries/highlights.scm`,
     ],
     { input },
   );
@@ -335,7 +335,7 @@ writeFileSync(
   Object.keys(config.valid_captures.highlights).join("\n"),
 );
 
-for (const { name, scope } of configuration.grammars) {
+for (const { name, scope } of grammars) {
   test(`raw UTF-8 recovery in ${name} leaves undecodable bytes uncolored`, () => {
     const input = Buffer.from([0x5b, 0x61, 0xff, 0x62, 0x5d, 0x2a]);
     for (const { start, end } of byteCaptures(name, input)) {
@@ -348,11 +348,13 @@ for (const { name, scope } of configuration.grammars) {
     const result = runner.run(
       [
         "highlight",
-        "--scope",
-        scope,
+        "--check",
         "--captures-path",
         captures,
-        "--check",
+        "--config-path",
+        runner.configPath,
+        "--scope",
+        scope,
         "--quiet",
       ],
       { input: "dist/**/*.js" },

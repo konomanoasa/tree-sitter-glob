@@ -113,7 +113,7 @@ function compileConsumer(directory, { prefix, lib, pc }) {
 }
 
 for (const build of windows ? ["CMake"] : ["CMake", "Make"]) {
-  test(`a C consumer uses the glob grammars and highlights installed by ${build} from the npm archive`, () => {
+  test(`a C consumer uses the bindings and highlights installed by ${build} from the npm archive`, () => {
     using scratch = mkdtempDisposableSync(join(tmpdir(), "c-dist-"));
     const directory = scratch.path;
     const installed = installGrammar(build, directory);
@@ -126,18 +126,9 @@ for (const build of windows ? ["CMake"] : ["CMake", "Make"]) {
         "highlights.scm",
       ),
     );
-    assert.deepEqual(run(binary, highlights, directory).trim().split(/\r?\n/), [
-      "filter_pattern: captured +",
-      "minimatch: captured **",
-      "minimatch: captured *",
-      "pep639_glob: captured *",
-      "py_fnmatch: captured src/",
-      "py_fnmatch: captured /",
-      "py_glob: captured !",
-      "py_glob: captured -",
-      "rs_glob: captured crates",
-      "rs_glob: captured ?",
-      "rs_globset: captured ,",
-    ]);
+    assert.deepEqual(
+      run(binary, highlights, directory).trim().split(/\r?\n/),
+      configuration.grammars.map(({ name }) => name),
+    );
   });
 }

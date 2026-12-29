@@ -1,15 +1,57 @@
-import { patternRules, patternTokens } from "../common/python/grammar.js";
+function range($, start) {
+  return seq(
+    field("start", start),
+    field("operator", $.range_operator),
+    field("end", $.set_character),
+  );
+}
 
 export default grammar({
   name: "py_fnmatch",
   extras: () => [],
-  externals: ($) => [...patternTokens($), $._error_sentinel],
+  externals: ($) => [
+    $._literal,
+    $.set_open,
+    $._unmatched_open,
+    $.set_negation,
+    $.set_character,
+    $.range_operator,
+    $._error_sentinel,
+  ],
   rules: {
     pattern: ($) =>
       seq(
         repeat($._part),
         optional(seq(alias($._unmatched_literal, $.literal), repeat($._plain))),
       ),
-    ...patternRules,
+    _literal_run: ($) => prec.right(repeat1($._literal)),
+    literal: ($) => prec.right($._literal_run),
+    _unmatched_literal: ($) =>
+      prec.right(
+        seq(
+          optional($._literal_run),
+          $._unmatched_open,
+          optional($._literal_run),
+        ),
+      ),
+    _part: ($) => choice($._plain, $.bracket_expression),
+    _plain: ($) => choice($.literal, $.wildcard, $.single_character),
+    wildcard: () => "*",
+    single_character: () => "?",
+    bracket_expression: ($) =>
+      seq(
+        field("opening", $.set_open),
+        optional(field("negation", $.set_negation)),
+        choice(
+          alias("]", $.set_character),
+          alias($._initial_range, $.character_range),
+          $._set_item,
+        ),
+        repeat($._set_item),
+        field("closing", "]"),
+      ),
+    _set_item: ($) => choice($.set_character, $.character_range),
+    character_range: ($) => range($, $.set_character),
+    _initial_range: ($) => range($, alias("]", $.set_character)),
   },
 });

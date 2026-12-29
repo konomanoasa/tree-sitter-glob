@@ -19,15 +19,6 @@
         "rs_globset/src/parser.c",
         "rs_globset/src/scanner.c"
       ],
-      "include_dirs": [
-        "filter_pattern/src",
-        "minimatch/src",
-        "pep639_glob/src",
-        "py_fnmatch/src",
-        "py_glob/src",
-        "rs_glob/src",
-        "rs_globset/src"
-      ],
       "dependencies": [
         "<!(node -p \"require('node-addon-api').targets\"):node_addon_api_except"
       ],

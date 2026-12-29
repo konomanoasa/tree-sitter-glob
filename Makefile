@@ -47,9 +47,7 @@ $(BUILD):
 	mkdir -p $@
 
 $(PARSERS): $(BUILD)/%_parser.o: %/src/parser.c %/src/tree_sitter/parser.h
-$(SCANNERS): $(BUILD)/%_scanner.o: %/src/scanner.c %/src/tokens.h %/src/tree_sitter/parser.h common/scanner.h
-$(BUILD)/py_fnmatch_scanner.o $(BUILD)/py_glob_scanner.o: common/python/scanner.h
-$(BUILD)/rs_glob_scanner.o $(BUILD)/rs_globset_scanner.o: common/rust/scanner.h
+$(SCANNERS): $(BUILD)/%_scanner.o: %/src/scanner.c %/src/tokens.h %/src/tree_sitter/parser.h
 $(BUILD)/minimatch_scanner.o: minimatch/src/tree_sitter/alloc.h
 
 $(OBJECTS): | $(BUILD)
@@ -62,7 +60,8 @@ $(BUILD)/$(SHARED): $(OBJECTS)
 	$(CC) $(LDFLAGS) $(SHARED_FLAGS) $^ $(LDLIBS) -o $@
 
 $(PC): bindings/c/$(NAME).pc.in | $(BUILD)
-	sed -e 's|@PREFIX@|$(PREFIX)|g' \
+	sed -e 's|@PROJECT_NAME@|$(NAME)|g' \
+	    -e 's|@PREFIX@|$(PREFIX)|g' \
 	    -e 's|@LIBDIR@|$(LIBDIR)|g' \
 	    -e 's|@INCLUDEDIR@|$(INCLUDEDIR)|g' \
 	    -e 's|@DESCRIPTION@|$(DESCRIPTION)|g' \
@@ -76,7 +75,7 @@ install: all
 	install -m644 $(STATIC) "$(DESTDIR)$(LIBDIR)/lib$(NAME).a"
 	set -e; for grammar in $(GRAMMARS); do \
 		install -d "$(DESTDIR)$(QUERYDIR)/$$grammar"; \
-		install -m644 "queries/$$grammar/highlights.scm" "$(DESTDIR)$(QUERYDIR)/$$grammar/highlights.scm"; \
+		install -m644 "$$grammar/queries/highlights.scm" "$(DESTDIR)$(QUERYDIR)/$$grammar/highlights.scm"; \
 	done
 ifdef SONAME
 	install -m755 $(BUILD)/$(SHARED) "$(DESTDIR)$(LIBDIR)/$(VERSIONED)"
