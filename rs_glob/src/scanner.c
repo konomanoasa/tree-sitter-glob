@@ -43,9 +43,7 @@ static bool scan_stars(TSLexer *lexer, const bool *valid) {
 
 static bool scan_member(TSLexer *lexer, const bool *valid) {
   int32_t c = lexer->lookahead;
-  if (c == ']' && !valid[INITIAL_CLOSE]) return false;
-  if (take_scalar(lexer) < 0) return false;
-  if (c == ']') return emit(lexer, valid, INITIAL_CLOSE);
+  if (c == ']' || take_scalar(lexer) < 0) return false;
   if (c == '!' && valid[SET_NEGATION]) return emit(lexer, valid, SET_NEGATION);
   if (
     c == '-' &&

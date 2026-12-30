@@ -163,7 +163,8 @@ A nested alternative can close the prefix after a sibling path ends
 
 (pattern
   (component
-    (extglob_prefix)
+    (extglob_prefix
+      (extglob_operator))
     (brace_list
       alternative: (brace_alternative
         (component

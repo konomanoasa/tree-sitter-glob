@@ -24,8 +24,9 @@ static void mock_advance(TSLexer *lexer, bool skip) {
   Input *input = (Input *)lexer;
   assert(input->offset < input->length);
   ++input->offset;
-  lexer->lookahead =
-    input->offset < input->length ? input->input[input->offset] : 0;
+  lexer->lookahead = input->offset < input->length
+    ? (signed char)input->input[input->offset]
+    : 0;
 }
 
 static void mock_mark_end(TSLexer *lexer) {
@@ -45,7 +46,7 @@ static Input source_with_length(const char *text, size_t length) {
       {.advance = mock_advance,
         .mark_end = mock_mark_end,
         .eof = mock_eof,
-        .lookahead = text[0]},
+        .lookahead = (signed char)text[0]},
     .input = text,
     .length = length};
 }
@@ -108,6 +109,15 @@ globstar_requires_a_whole_component_after_restoring_the_scanner(void) {
   ));
   tree_sitter_pep639_glob_external_scanner_destroy(scanner);
 }
+
+static void set_members_leave_the_rest_of_the_set_unread(void) {
+  const bool member[TOKEN_COUNT] = {[SUPPLEMENTARY_SET_CHARACTER] = true};
+  Input input = source("abc]");
+  assert(
+    !tree_sitter_pep639_glob_external_scanner_scan(NULL, &input.lexer, member)
+  );
+  assert(input.offset == 0);
+}
 #elif defined(TEST_PY_FNMATCH)
 static void fnmatch_set_lookahead_crosses_nul_and_slashes_once(void) {
   const bool part[TOKEN_COUNT] = {
@@ -136,11 +146,11 @@ static void fnmatch_set_lookahead_crosses_nul_and_slashes_once(void) {
   assert(input.lexer.result_symbol == UNMATCHED_OPEN);
   assert(input.end == 1 && input.offset == input.length);
   const bool suffix[TOKEN_COUNT] = {[LITERAL] = true};
-  input = source("[?");
+  input = source("[a/[?");
   assert(
     tree_sitter_py_fnmatch_external_scanner_scan(scanner, &input.lexer, suffix)
   );
-  assert(input.lexer.result_symbol == LITERAL && input.offset == 1);
+  assert(input.lexer.result_symbol == LITERAL && input.offset == 4);
   tree_sitter_py_fnmatch_external_scanner_destroy(scanner);
 }
 #elif defined(TEST_PY_GLOB)
@@ -172,11 +182,11 @@ set_lookahead_crosses_nul_but_stops_at_the_component_boundary(void) {
   assert(input.lexer.result_symbol == UNMATCHED_OPEN);
   assert(input.end == 1 && input.offset == 3);
   const bool suffix[TOKEN_COUNT] = {[LITERAL] = true};
-  input = source("[abc");
+  input = source("[abc[d/");
   assert(
     tree_sitter_py_glob_external_scanner_scan(scanner, &input.lexer, suffix)
   );
-  assert(input.lexer.result_symbol == LITERAL && input.offset == 1);
+  assert(input.lexer.result_symbol == LITERAL && input.offset == 6);
   tree_sitter_py_glob_external_scanner_destroy(scanner);
 }
 #elif defined(TEST_RS_GLOB)
@@ -302,6 +312,21 @@ static void group_previews_leave_only_the_opener_in_the_token(void) {
   tree_sitter_minimatch_external_scanner_destroy(scanner);
 }
 
+static void group_previews_end_at_the_first_undecodable_character(void) {
+  const char *const texts[] = {"@(a\xff)", "@([a\xff)", "@({a\xff)"};
+  const bool valid[TOKEN_COUNT] =
+    {[EXTGLOB_OPERATOR] = true, [EXTGLOB_PREFIX] = true, [LITERAL] = true};
+  void *scanner = tree_sitter_minimatch_external_scanner_create();
+  for (size_t i = 0; i < sizeof(texts) / sizeof(*texts); ++i) {
+    Input input = source(texts[i]);
+    assert(
+      tree_sitter_minimatch_external_scanner_scan(scanner, &input.lexer, valid)
+    );
+    assert(input.lexer.result_symbol == LITERAL && input.end == 1);
+  }
+  tree_sitter_minimatch_external_scanner_destroy(scanner);
+}
+
 #ifdef TREE_SITTER_REUSE_ALLOCATOR
 static unsigned allocations;
 
@@ -340,6 +365,7 @@ int main(void) {
   literal_lookahead_preserves_the_quantified_scalar();
 #elif defined(TEST_PEP639_GLOB)
   globstar_requires_a_whole_component_after_restoring_the_scanner();
+  set_members_leave_the_rest_of_the_set_unread();
 #elif defined(TEST_PY_FNMATCH)
   fnmatch_set_lookahead_crosses_nul_and_slashes_once();
 #elif defined(TEST_PY_GLOB)
@@ -351,6 +377,7 @@ int main(void) {
 #else
   restored_dollar_state_suppresses_only_enclosed_openers();
   group_previews_leave_only_the_opener_in_the_token();
+  group_previews_end_at_the_first_undecodable_character();
 #ifdef TREE_SITTER_REUSE_ALLOCATOR
   failed_allocations_reject_the_token();
 #endif

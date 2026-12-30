@@ -1,7 +1,7 @@
 const scopes = ["pattern", "arm", "balanced"];
 
 function nameIn(scope, rule) {
-  return scope === "pattern" ? rule : `_${scope}_${rule}`;
+  return scope === "pattern" ? rule : `${scope}_${rule}`;
 }
 
 function inScope($, scope, rule) {
@@ -72,8 +72,8 @@ function scopedRules(scope) {
         ),
         optional(field("negation", $.set_negation)),
         choice(
-          alias($._initial_close, $.set_character),
-          alias($._initial_range, $.character_range),
+          alias("]", $.set_character),
+          alias($.initial_range, $.character_range),
           part,
         ),
         repeat(part),
@@ -103,7 +103,6 @@ export default grammar({
     $.set_open,
     $._arm_set_open,
     $.set_negation,
-    $._initial_close,
     $.set_character,
     $.range_operator,
     $._class_open,
@@ -115,7 +114,7 @@ export default grammar({
       choice(
         $.comment,
         seq(
-          optional(field("negation", $.negation)),
+          repeat(field("negation", $.negation)),
           optional(path($, $.component)),
         ),
       ),
@@ -123,6 +122,8 @@ export default grammar({
     component: ($) => choice($.globstar, repeat1(parts($, "pattern"))),
     literal: ($) => prec.right(repeat1($._literal)),
     extglob_open: ($) => seq($.extglob_operator, "("),
+    extglob_prefix: ($) =>
+      seq(alias($._extglob_prefix, $.extglob_operator), "("),
     path_separator: () => "/",
 
     brace_list: ($) => list($, $.brace_alternative, $._next_brace_arm),
@@ -160,8 +161,6 @@ export default grammar({
       ),
     integer: ($) => seq(optional("-"), $.digits),
     digits: () => /[0-9]+/,
-    extglob_prefix: ($) => seq($._extglob_prefix, $._prefix_paren),
-    _prefix_paren: () => /\(/,
     letter: () => /[a-zA-Z]/,
 
     ...Object.assign({}, ...scopes.map(scopedRules)),
@@ -171,13 +170,13 @@ export default grammar({
         $.character_range,
         $.character_class,
         $.brace_sequence,
-        alias($._set_brace_list, $.brace_list),
+        alias($.set_brace_list, $.brace_list),
       ),
     _nested_set_part: ($) =>
       choice($._set_part, alias($._set_balanced_literals, $.literal_braces)),
     _endpoint: ($) => choice($.set_character, $.escape),
     character_range: ($) => range($, $._endpoint),
-    _initial_range: ($) => range($, alias($._initial_close, $.set_character)),
+    initial_range: ($) => range($, alias("]", $.set_character)),
     character_class: ($) =>
       seq(
         alias($._class_open, "["),
@@ -187,7 +186,7 @@ export default grammar({
         "]",
       ),
     class_name: () => /[a-z]+/,
-    _set_brace_list: ($) =>
+    set_brace_list: ($) =>
       list($, alias($._set_arm, $.brace_alternative), $._next_set_arm),
     _next_set_arm: ($) =>
       seq($.brace_separator, arm(alias($._set_arm, $.brace_alternative))),

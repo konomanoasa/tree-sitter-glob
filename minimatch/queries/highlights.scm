@@ -37,8 +37,10 @@
   (negation)
   (set_negation)
   (range_operator)
-  (extglob_operator)
 ] @operator
+
+(extglob_open
+  (extglob_operator) @operator)
 
 (extglob
   "|" @operator)

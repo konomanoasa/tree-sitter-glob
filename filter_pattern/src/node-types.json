@@ -176,11 +176,6 @@
     }
   },
   {
-    "type": "set_character",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "]",
     "named": false
   },
@@ -210,6 +205,10 @@
   },
   {
     "type": "range_operator",
+    "named": true
+  },
+  {
+    "type": "set_character",
     "named": true
   },
   {

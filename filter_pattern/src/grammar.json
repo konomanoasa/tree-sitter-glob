@@ -199,8 +199,26 @@
             "type": "CHOICE",
             "members": [
               {
-                "type": "SYMBOL",
-                "name": "set_character"
+                "type": "ALIAS",
+                "content": {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_digit"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_lower"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_upper"
+                    }
+                  ]
+                },
+                "named": true,
+                "value": "set_character"
               },
               {
                 "type": "SYMBOL",
@@ -222,23 +240,6 @@
     "set_open": {
       "type": "STRING",
       "value": "["
-    },
-    "set_character": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "_digit"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_lower"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_upper"
-        }
-      ]
     },
     "_digit": {
       "type": "PATTERN",

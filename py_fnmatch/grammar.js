@@ -24,15 +24,10 @@ export default grammar({
         repeat($._part),
         optional(seq(alias($._unmatched_literal, $.literal), repeat($._plain))),
       ),
-    _literal_run: ($) => prec.right(repeat1($._literal)),
-    literal: ($) => prec.right($._literal_run),
+    literal: ($) => prec.right($._literal),
     _unmatched_literal: ($) =>
       prec.right(
-        seq(
-          optional($._literal_run),
-          $._unmatched_open,
-          optional($._literal_run),
-        ),
+        seq(optional($._literal), $._unmatched_open, optional($._literal)),
       ),
     _part: ($) => choice($._plain, $.bracket_expression),
     _plain: ($) => choice($.literal, $.wildcard, $.single_character),
@@ -44,7 +39,7 @@ export default grammar({
         optional(field("negation", $.set_negation)),
         choice(
           alias("]", $.set_character),
-          alias($._initial_range, $.character_range),
+          alias($.initial_range, $.character_range),
           $._set_item,
         ),
         repeat($._set_item),
@@ -52,6 +47,6 @@ export default grammar({
       ),
     _set_item: ($) => choice($.set_character, $.character_range),
     character_range: ($) => range($, $.set_character),
-    _initial_range: ($) => range($, alias("]", $.set_character)),
+    initial_range: ($) => range($, alias("]", $.set_character)),
   },
 });

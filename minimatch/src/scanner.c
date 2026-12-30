@@ -28,6 +28,11 @@ static bool emit(TSLexer *lexer, const bool *valid, TSSymbol token) {
   return true;
 }
 
+static bool take(TSLexer *lexer, const bool *valid, enum Token token) {
+  advance(lexer);
+  return emit(lexer, valid, token);
+}
+
 enum { END = -2 };
 
 enum Scope { PATTERN, BALANCED, ARM };
@@ -50,6 +55,7 @@ typedef struct {
   uint32_t open;
   uint32_t opens_read;
   uint32_t suppressed_opens;
+  bool ended;
   bool failed;
 } Preview;
 
@@ -110,14 +116,14 @@ static void close_brace(Preview *preview) {
 }
 
 static bool read(Preview *preview) {
-  if (preview->failed || preview->lexer->eof(preview->lexer)) return false;
+  if (preview->ended || preview->lexer->eof(preview->lexer)) return false;
   if (preview->length == preview->capacity) {
     size_t capacity = 2 * preview->capacity + 32;
     Character *data = capacity > SIZE_MAX / sizeof(*data)
       ? NULL
       : ts_realloc(preview->data, capacity * sizeof(*data));
     if (!data) {
-      preview->failed = true;
+      preview->ended = preview->failed = true;
       return false;
     }
     preview->data = data;
@@ -125,7 +131,10 @@ static bool read(Preview *preview) {
   }
   int32_t previous = preview->length ? preview->data[preview->length - 1].c : 0;
   int32_t c = take_scalar(preview->lexer);
-  if (c < 0) return false;
+  if (c < 0) {
+    preview->ended = true;
+    return false;
+  }
   if (previous == '\\' && c != '/') c = 0;
   Character *item = &preview->data[preview->length++];
   *item = (Character){
@@ -348,10 +357,7 @@ static bool scan_set_member(
   enum Scope scope
 ) {
   int32_t c = lexer->lookahead;
-  bool initial_close = c == ']' && valid[INITIAL_CLOSE];
-  if (stops(c, scope) || (c == ']' && !initial_close)) return false;
-  if (take_scalar(lexer) < 0) return false;
-  if (initial_close) return emit(lexer, valid, INITIAL_CLOSE);
+  if (c == ']' || stops(c, scope) || take_scalar(lexer) < 0) return false;
   if ((c == '!' || c == '^') && valid[SET_NEGATION])
     return emit(lexer, valid, SET_NEGATION);
   lexer->mark_end(lexer);
@@ -370,96 +376,69 @@ static bool scan_set_member(
   return emit(lexer, valid, SET_CHARACTER);
 }
 
-static bool scan(Preview *preview, TSLexer *lexer, const bool *valid) {
-  int32_t c = lexer->lookahead;
-  if (valid[ERROR_SENTINEL] || lexer->eof(lexer) || c < 0) return false;
-  if (valid[COMMENT_TEXT]) {
-    do {
-      if (take_scalar(lexer) < 0) return false;
-    } while (available(lexer));
-    return emit(lexer, valid, COMMENT_TEXT);
-  }
-  if (valid[COMMENT_MARKER] && c == '#') {
-    advance(lexer);
-    return emit(lexer, valid, COMMENT_MARKER);
-  }
-  if (valid[NEGATION] && c == '!') {
-    do {
-      advance(lexer);
-    } while (lexer->lookahead == '!');
-    return emit(lexer, valid, NEGATION);
-  }
-  if (valid[BRACE_SEPARATOR] && c == ',') {
-    advance(lexer);
-    return emit(lexer, valid, BRACE_SEPARATOR);
-  }
-  bool member = valid[SET_CHARACTER];
-  enum Token literal = member ? SET_CHARACTER : LITERAL;
-  if (!valid[literal]) return false;
-  enum Scope scope = valid[BRACE_SEPARATOR] || valid[ARM_SET_OPEN] ? ARM
-    : valid[BALANCED_OPEN]                                         ? BALANCED
-                                                                   : PATTERN;
-  if (c == '\\') {
-    advance(lexer);
-    if (lexer->lookahead == '/' || lexer->lookahead < 0 || lexer->eof(lexer))
-      return emit(lexer, valid, literal);
+static bool scan_comment(TSLexer *lexer, const bool *valid) {
+  do {
     if (take_scalar(lexer) < 0) return false;
-    return emit(lexer, valid, ESCAPE);
-  }
-  if (c == '$') {
-    advance(lexer);
-    if (!preview->suppressed_opens && lexer->lookahead == '{') {
-      lexer->mark_end(lexer);
-      do {
-        if (!read(preview)) break;
-      } while (preview->open);
-      preview->suppressed_opens = preview->opens_read;
-    }
+  } while (available(lexer));
+  return emit(lexer, valid, COMMENT_TEXT);
+}
+
+static bool scan_escape(TSLexer *lexer, const bool *valid, enum Token literal) {
+  advance(lexer);
+  if (lexer->lookahead == '/' || !available(lexer))
     return emit(lexer, valid, literal);
+  return take_scalar(lexer) >= 0 && emit(lexer, valid, ESCAPE);
+}
+
+static bool scan_dollar(
+  Preview *preview,
+  TSLexer *lexer,
+  const bool *valid,
+  enum Token literal
+) {
+  advance(lexer);
+  if (!preview->suppressed_opens && lexer->lookahead == '{') {
+    lexer->mark_end(lexer);
+    do {
+      if (!read(preview)) break;
+    } while (preview->open);
+    preview->suppressed_opens = preview->opens_read;
   }
-  if (c == '{' && preview->suppressed_opens) {
+  return emit(lexer, valid, literal);
+}
+
+static bool scan_brace(
+  Preview *preview,
+  TSLexer *lexer,
+  const bool *valid,
+  enum Scope scope,
+  enum Token literal
+) {
+  if (preview->suppressed_opens) {
     --preview->suppressed_opens;
-    advance(lexer);
-    return emit(lexer, valid, valid[BALANCED_OPEN] ? BALANCED_OPEN : literal);
+    return take(lexer, valid, valid[BALANCED_OPEN] ? BALANCED_OPEN : literal);
   }
-  if (c == '{' && valid[LIST_OPEN]) {
-    if (!read(preview)) return false;
-    lexer->mark_end(lexer);
-    enum Token kind = brace_kind(preview, scope);
-    return emit(lexer, valid, valid[kind] ? kind : literal);
-  }
-  if (member) return scan_set_member(preview, lexer, valid, scope);
-  if (c == '[') {
-    advance(lexer);
-    lexer->mark_end(lexer);
-    size_t end = 0;
-    if (!close_set(preview, &end, scope)) return emit(lexer, valid, LITERAL);
-    return emit(lexer, valid, scope == ARM ? ARM_SET_OPEN : SET_OPEN);
-  }
-  bool nested = !valid[EXTGLOB_PREFIX];
-  if (ext_operator(c)) {
-    advance(lexer);
-    lexer->mark_end(lexer);
-    if (lexer->lookahead == '(') {
-      advance(lexer);
-      return emit(
-        lexer,
-        valid,
-        nested ? EXTGLOB_OPERATOR : group(preview, scope)
-      );
-    }
-    if (c == '*' && lexer->lookahead == '*' && valid[GLOBSTAR]) {
-      advance(lexer);
-      if (lexer->lookahead == '/' || lexer->eof(lexer)) {
-        lexer->mark_end(lexer);
-        return emit(lexer, valid, GLOBSTAR);
-      }
-    }
-    if (c == '*') return emit(lexer, valid, WILDCARD);
-    if (c == '?') return emit(lexer, valid, SINGLE_CHARACTER);
-  } else if (!text(c, scope, nested)) {
-    return false;
-  }
+  if (!read(preview)) return false;
+  lexer->mark_end(lexer);
+  enum Token kind = brace_kind(preview, scope);
+  return emit(lexer, valid, valid[kind] ? kind : literal);
+}
+
+static bool scan_set_open(
+  Preview *preview,
+  TSLexer *lexer,
+  const bool *valid,
+  enum Scope scope
+) {
+  advance(lexer);
+  lexer->mark_end(lexer);
+  size_t end = 0;
+  if (!close_set(preview, &end, scope)) return emit(lexer, valid, LITERAL);
+  return emit(lexer, valid, scope == ARM ? ARM_SET_OPEN : SET_OPEN);
+}
+
+static bool
+scan_text(TSLexer *lexer, const bool *valid, enum Scope scope, bool nested) {
   while (!lexer->eof(lexer) && text(lexer->lookahead, scope, nested)) {
     bool prefix = ext_operator(lexer->lookahead);
     if (prefix) lexer->mark_end(lexer);
@@ -468,6 +447,63 @@ static bool scan(Preview *preview, TSLexer *lexer, const bool *valid) {
   }
   lexer->mark_end(lexer);
   return emit(lexer, valid, LITERAL);
+}
+
+static bool scan_operator(
+  Preview *preview,
+  TSLexer *lexer,
+  const bool *valid,
+  enum Scope scope,
+  bool nested
+) {
+  int32_t c = lexer->lookahead;
+  advance(lexer);
+  lexer->mark_end(lexer);
+  if (lexer->lookahead == '(') {
+    advance(lexer);
+    return emit(
+      lexer,
+      valid,
+      nested ? EXTGLOB_OPERATOR : group(preview, scope)
+    );
+  }
+  if (c == '*' && lexer->lookahead == '*' && valid[GLOBSTAR]) {
+    advance(lexer);
+    if (lexer->lookahead == '/' || lexer->eof(lexer)) {
+      lexer->mark_end(lexer);
+      return emit(lexer, valid, GLOBSTAR);
+    }
+  }
+  if (c == '*') return emit(lexer, valid, WILDCARD);
+  if (c == '?') return emit(lexer, valid, SINGLE_CHARACTER);
+  return scan_text(lexer, valid, scope, nested);
+}
+
+static bool scan(Preview *preview, TSLexer *lexer, const bool *valid) {
+  int32_t c = lexer->lookahead;
+  if (valid[ERROR_SENTINEL] || !available(lexer)) return false;
+  if (valid[COMMENT_TEXT]) return scan_comment(lexer, valid);
+  if (valid[COMMENT_MARKER] && c == '#')
+    return take(lexer, valid, COMMENT_MARKER);
+  if (valid[NEGATION] && c == '!') return take(lexer, valid, NEGATION);
+  if (valid[BRACE_SEPARATOR] && c == ',')
+    return take(lexer, valid, BRACE_SEPARATOR);
+  bool member = valid[SET_CHARACTER];
+  enum Token literal = member ? SET_CHARACTER : LITERAL;
+  if (!valid[literal]) return false;
+  enum Scope scope = valid[BRACE_SEPARATOR] || valid[ARM_SET_OPEN] ? ARM
+    : valid[BALANCED_OPEN]                                         ? BALANCED
+                                                                   : PATTERN;
+  if (c == '\\') return scan_escape(lexer, valid, literal);
+  if (c == '$') return scan_dollar(preview, lexer, valid, literal);
+  if (c == '{' && (preview->suppressed_opens || valid[LIST_OPEN]))
+    return scan_brace(preview, lexer, valid, scope, literal);
+  if (member) return scan_set_member(preview, lexer, valid, scope);
+  if (c == '[') return scan_set_open(preview, lexer, valid, scope);
+  bool nested = !valid[EXTGLOB_PREFIX];
+  if (ext_operator(c))
+    return scan_operator(preview, lexer, valid, scope, nested);
+  return text(c, scope, nested) && scan_text(lexer, valid, scope, nested);
 }
 
 void *tree_sitter_minimatch_external_scanner_create(void) {

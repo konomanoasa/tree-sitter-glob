@@ -117,8 +117,8 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "SYMBOL",
-                "name": "_initial_close"
+                "type": "STRING",
+                "value": "]"
               },
               "named": true,
               "value": "set_character"
@@ -127,7 +127,7 @@
               "type": "ALIAS",
               "content": {
                 "type": "SYMBOL",
-                "name": "_initial_range"
+                "name": "initial_range"
               },
               "named": true,
               "value": "character_range"
@@ -201,7 +201,7 @@
         }
       ]
     },
-    "_initial_range": {
+    "initial_range": {
       "type": "SEQ",
       "members": [
         {
@@ -210,8 +210,8 @@
           "content": {
             "type": "ALIAS",
             "content": {
-              "type": "SYMBOL",
-              "name": "_initial_close"
+              "type": "STRING",
+              "value": "]"
             },
             "named": true,
             "value": "set_character"
@@ -255,10 +255,6 @@
     {
       "type": "SYMBOL",
       "name": "set_negation"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_initial_close"
     },
     {
       "type": "SYMBOL",

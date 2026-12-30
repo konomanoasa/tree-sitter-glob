@@ -14,7 +14,6 @@ export default grammar({
     $.globstar,
     $.wildcard,
     $.set_negation,
-    $._initial_close,
     $.set_character,
     $.range_operator,
     $._error_sentinel,
@@ -44,8 +43,8 @@ export default grammar({
         field("opening", $.set_open),
         optional(field("negation", $.set_negation)),
         choice(
-          alias($._initial_close, $.set_character),
-          alias($._initial_range, $.character_range),
+          alias("]", $.set_character),
+          alias($.initial_range, $.character_range),
           $._set_item,
         ),
         repeat($._set_item),
@@ -54,6 +53,6 @@ export default grammar({
     set_open: () => "[",
     _set_item: ($) => choice($.set_character, $.character_range),
     character_range: ($) => range($, $.set_character),
-    _initial_range: ($) => range($, alias($._initial_close, $.set_character)),
+    initial_range: ($) => range($, alias("]", $.set_character)),
   },
 });

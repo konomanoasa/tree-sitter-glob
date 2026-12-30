@@ -1,5 +1,12 @@
 import { pep639Alphanumeric } from "../unicode/characters.js";
 
+function setCharacter($) {
+  return alias(
+    choice($._bmp_set_character, $._supplementary_set_character, $._hyphen),
+    $.set_character,
+  );
+}
+
 export default grammar({
   name: "pep639_glob",
   extras: () => [],
@@ -33,24 +40,19 @@ export default grammar({
       ),
     set_open: () => "[",
     _set_item: ($) =>
-      choice($.set_character, $._member_and_hyphen, $.character_range),
-    set_character: ($) =>
-      choice(
-        new RegExp(`[${pep639Alphanumeric} ._]`, "u"),
-        $._supplementary_set_character,
-        $._hyphen,
-      ),
+      choice(setCharacter($), $._member_and_hyphen, $.character_range),
+    _bmp_set_character: () => new RegExp(`[${pep639Alphanumeric} ._]`, "u"),
     _hyphen: () => /-/,
     character_range: ($) =>
       prec.right(
         2,
         seq(
-          field("start", $.set_character),
+          field("start", setCharacter($)),
           field("operator", alias($._hyphen, $.range_operator)),
-          field("end", $.set_character),
+          field("end", setCharacter($)),
         ),
       ),
     _member_and_hyphen: ($) =>
-      prec.right(1, seq($.set_character, alias($._hyphen, $.set_character))),
+      prec.right(1, seq(setCharacter($), alias($._hyphen, $.set_character))),
   },
 });

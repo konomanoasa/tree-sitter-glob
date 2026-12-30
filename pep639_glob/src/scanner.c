@@ -38,6 +38,32 @@ static bool literal_character(int32_t c) {
   return false;
 }
 
+static bool scan_literal(TSLexer *lexer, const bool *valid) {
+  bool supplementary = false;
+  while (true) {
+    int32_t c = lexer->lookahead;
+    if (supplementary) lexer->mark_end(lexer);
+    if (supplementary_start(c)) {
+      if (!literal_character(take_scalar(lexer))) break;
+      supplementary = true;
+    } else if (literal_character(c)) {
+      advance(lexer);
+    } else {
+      if (c >= 0x80) advance(lexer);
+      break;
+    }
+  }
+  return supplementary && emit(lexer, valid, LITERAL);
+}
+
+static bool scan_globstar(TSLexer *lexer, const bool *valid) {
+  advance(lexer);
+  if (lexer->lookahead != '*') return false;
+  advance(lexer);
+  return (lexer->lookahead == '/' || lexer->eof(lexer)) &&
+    emit(lexer, valid, GLOBSTAR);
+}
+
 void *tree_sitter_pep639_glob_external_scanner_create(void) {
   return NULL;
 }
@@ -72,32 +98,11 @@ bool tree_sitter_pep639_glob_external_scanner_scan(
 ) {
   (void)payload;
   if (valid[ERROR_SENTINEL]) return false;
-  if (
-    valid[SUPPLEMENTARY_SET_CHARACTER] && supplementary_start(lexer->lookahead)
-  )
-    return literal_character(take_scalar(lexer)) &&
+  if (valid[SUPPLEMENTARY_SET_CHARACTER])
+    return supplementary_start(lexer->lookahead) &&
+      literal_character(take_scalar(lexer)) &&
       emit(lexer, valid, SUPPLEMENTARY_SET_CHARACTER);
-  if (lexer->lookahead != '*') {
-    bool supplementary = false;
-    while (true) {
-      int32_t c = lexer->lookahead;
-      if (supplementary) lexer->mark_end(lexer);
-      if (supplementary_start(c)) {
-        if (!literal_character(take_scalar(lexer))) break;
-        supplementary = true;
-      } else if (literal_character(c)) {
-        advance(lexer);
-      } else {
-        if (c >= 0x80) advance(lexer);
-        break;
-      }
-    }
-    return supplementary && emit(lexer, valid, LITERAL);
-  }
-  if (!valid[GLOBSTAR]) return false;
-  advance(lexer);
-  if (lexer->lookahead != '*') return false;
-  advance(lexer);
-  return (lexer->lookahead == '/' || lexer->eof(lexer)) &&
-    emit(lexer, valid, GLOBSTAR);
+  if (lexer->lookahead == '*')
+    return valid[GLOBSTAR] && scan_globstar(lexer, valid);
+  return scan_literal(lexer, valid);
 }

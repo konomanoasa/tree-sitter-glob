@@ -29,9 +29,12 @@ static bool component_character(TSLexer *lexer) {
   return available(lexer) && lexer->lookahead != '/';
 }
 
-static bool ordinary(TSLexer *lexer) {
+static bool ordinary(TSLexer *lexer, bool in_suffix) {
   int32_t c = lexer->lookahead;
-  return component_character(lexer) && c != '*' && c != '?' && c != '[';
+  return component_character(lexer) &&
+    c != '*' &&
+    c != '?' &&
+    (c != '[' || in_suffix);
 }
 
 static bool set_close_ahead(TSLexer *lexer) {
@@ -61,17 +64,17 @@ static bool scan_member(TSLexer *lexer, const bool *valid) {
 static bool scan_pattern(TSLexer *lexer, const bool *valid) {
   if (!component_character(lexer)) return false;
   if (valid[SET_CHARACTER]) return scan_member(lexer, valid);
-  if (lexer->lookahead == '[') {
+  bool in_suffix = !valid[SET_OPEN];
+  if (lexer->lookahead == '[' && !in_suffix) {
     advance(lexer);
-    if (!valid[SET_OPEN]) return emit(lexer, valid, LITERAL);
     lexer->mark_end(lexer);
     bool closed = set_close_ahead(lexer);
     return emit(lexer, valid, closed ? SET_OPEN : UNMATCHED_OPEN);
   }
-  if (!ordinary(lexer)) return false;
+  if (!ordinary(lexer, in_suffix)) return false;
   do {
     if (take_scalar(lexer) < 0) return false;
-  } while (ordinary(lexer));
+  } while (ordinary(lexer, in_suffix));
   return emit(lexer, valid, LITERAL);
 }
 

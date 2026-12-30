@@ -53,16 +53,18 @@ Fnmatch keeps consecutive slashes, whitespace and a backslash before a wildcard
   (wildcard))
 
 ==================
-Leading negations precede a literal hash
+Each leading negation is a separate leaf before a literal hash
 :language(minimatch)
+:cst
 ==================
 !!#src
 ---
 
-(pattern
-  (negation)
-  (component
-    (literal)))
+0:0 - 0:6   pattern
+0:0 - 0:1     negation: negation `!`
+0:1 - 0:2     negation: negation `!`
+0:2 - 0:6     component
+0:2 - 0:6       literal `#src`
 
 ==================
 A leading hash owns the rest of the pattern

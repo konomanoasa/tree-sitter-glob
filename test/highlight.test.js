@@ -48,6 +48,7 @@ test("workflow operators and escaped punctuation retain their byte spans in ASCI
 test("set, brace and extglob delimiters keep their owning capture", () => {
   const expected = [
     ["operator", "!"],
+    ["operator", "!"],
     ["punctuation.bracket", "["],
     ["operator", "!"],
     ["string.special.path", "a"],
@@ -89,6 +90,25 @@ test("set, brace and extglob delimiters keep their owning capture", () => {
   assert.deepEqual(
     query.captures(root).map(({ name, node }) => [name, node.text]),
     expected,
+  );
+});
+
+test("minimatch leaves an opener that depends on brace expansion uncolored", () => {
+  const root = createParser().parse("+(a|{b),c)}").rootNode;
+  const query = new Parser.Query(minimatch, minimatch.HIGHLIGHTS_QUERY);
+  assert.equal(root.hasError, false);
+  assert.deepEqual(
+    query
+      .captures(root)
+      .map(({ name, node }) => [name, node.startIndex, node.endIndex]),
+    [
+      ["string.special.path", 2, 4],
+      ["punctuation.bracket", 4, 5],
+      ["string.special.path", 5, 7],
+      ["punctuation.delimiter", 7, 8],
+      ["string.special.path", 8, 10],
+      ["punctuation.bracket", 10, 11],
+    ],
   );
 });
 

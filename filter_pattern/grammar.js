@@ -30,11 +30,15 @@ export default grammar({
     bracket_expression: ($) =>
       seq(
         field("opening", $.set_open),
-        repeat1(choice($.set_character, $.character_range)),
+        repeat1(
+          choice(
+            alias(choice($._digit, $._lower, $._upper), $.set_character),
+            $.character_range,
+          ),
+        ),
         field("closing", "]"),
       ),
     set_open: () => "[",
-    set_character: ($) => choice($._digit, $._lower, $._upper),
     _digit: () => /[0-9]/,
     _lower: () => /[a-z]/,
     _upper: () => /[A-Z]/,
